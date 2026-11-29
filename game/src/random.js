@@ -1,4 +1,5 @@
 // Seeded randomness and value noise. Nothing in this file touches the DOM: the world, the
+// The seed is read from the URL so a world can be shared by link.
 // block textures and the staged screenshot scenes all draw from one seed, so the same seed
 // always produces the same hollow.
 //

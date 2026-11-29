@@ -1,4 +1,5 @@
 // Verification harness: exercises the game's real methods and the real DOM over the DevTools
+// Run after edits to catch regressions in movement and lighting.
 // protocol, prints one JSON report, then reloads the staged scenes and writes their frames to
 // .shots/. Serve the game first (`node serve.ts`); run with `node .shots/verify.mjs`.
 import { spawn } from 'node:child_process';

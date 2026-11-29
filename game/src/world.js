@@ -1,4 +1,5 @@
 // The hollow itself: a block world generated from a seed, stored as one flat byte array,
+// Generation is deterministic from the seed so worlds are reproducible.
 // with caves, ember seams, glowbloom pockets and dead trees. Reads and writes are plain
 // array indexing so meshing, collision, rays and light all agree on the same bytes.
 import { B, BLOCKS, WORLD } from './config.js';

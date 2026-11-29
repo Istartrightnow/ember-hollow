@@ -1,4 +1,5 @@
 // A cheap second opinion on top of Three.js's real lights: where is it actually bright? The
+// The lantern radius feeds both this grid and the renderer's point light.
 // shadow mites spawn, flee and burn on this field, and the HUD reads its lit-area count.
 // Sources are the lantern (weaker as the meter drains) plus every glowbloom and ember seam,
 // bucketed by chunk so a sample only ever looks at what is close to it.

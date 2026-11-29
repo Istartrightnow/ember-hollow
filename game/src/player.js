@@ -1,4 +1,5 @@
 // The walker in the dark. Movement is an axis-aligned box collision against the voxel grid,
+// Yaw convention matches shots.js: forward is (-sin yaw, -cos yaw).
 // with gravity, a one-block step so small ledges do not stop you, and a grid ray for mining
 // and placing. Everything here is plain arithmetic on the world's bytes.
 import { B, PLAYER, WORLD } from './config.js';
@@ -56,8 +57,8 @@ export class Player {
       wish.z /= len;
       const cos = Math.cos(this.yaw);
       const sin = Math.sin(this.yaw);
-      const dx = wish.x * cos - wish.z * sin;
-      const dz = wish.x * sin + wish.z * cos;
+      const dx = wish.x * cos + wish.z * sin;
+      const dz = -wish.x * sin + wish.z * cos;
       this.vel.x = dx * speed;
       this.vel.z = dz * speed;
     } else {

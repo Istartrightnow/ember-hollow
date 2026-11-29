@@ -1,4 +1,5 @@
 // Bloom: the scene is drawn once into a render target, the bright parts are pulled out at a
+// Keep the threshold in sync with the lantern meter so bloom tracks the player's light.
 // quarter of the size, blurred both ways, and added back over the frame. It is what makes an
 // ember seam feel like a light source rather than a bright texture, and what gives the lantern
 // its soft halo. No library beyond three.js, no extra file, four small shaders.

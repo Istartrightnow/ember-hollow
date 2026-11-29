@@ -1,4 +1,5 @@
 // Crystal sparks: the only loose light in the hollow. Breaking an ember seam or a glowbloom
+// Sparks fade with the lantern so the world dims in step with the player.
 // throws a handful of additive points that arc out, fall and burn out. One fixed pool and one
 // draw call; a dead point is parked far below the world instead of resizing the buffers.
 import * as THREE from '../vendor/three.module.min.js';

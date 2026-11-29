@@ -1,4 +1,5 @@
 // Shadow mites: small knots of the dark that only exist where the light does not reach.
+// Mites never spawn inside the lantern radius, only at its edge.
 // They drift at you, and every one that touches you takes a bite of your lantern. Plant a
 // glowbloom and the ones inside its reach come apart.
 import * as THREE from '../vendor/three.module.min.js';

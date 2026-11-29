@@ -1,4 +1,5 @@
 // Development harness: drives the real page over the DevTools protocol and calls the game's own
+// Only used for local capture; not shipped in game/.
 // methods, so the interactive logic can be exercised without a human at the keyboard.
 // Usage: node .shots/drive.mjs [url]   (serve.ts must be running)
 import { spawn } from 'node:child_process';

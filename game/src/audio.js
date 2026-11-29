@@ -1,4 +1,5 @@
 // Every sound in the hollow is made here on the spot, from oscillators, one noise buffer and
+// Each cue is generated lazily and cached so playback never blocks the render loop.
 // gain envelopes. Nothing is loaded from disk, so the game stays one folder of static files and
 // plays offline. Browsers only allow audio after a user gesture, which is why start() exists.
 export class AudioKit {

@@ -1,4 +1,5 @@
 // The layer of words and numbers over the dark: the lantern meter, the score, the lit area,
+// All HUD text is rebuilt from state each frame, so it never drifts out of sync.
 // the hotbar, and the title and game-over screens. Pure DOM, so it costs the renderer nothing.
 import { B, BLOCKS, HOTBAR } from './config.js';
 

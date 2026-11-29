@@ -1,4 +1,5 @@
 // World shape, block palette and every number the hollow is tuned by.
+// Tweak values here first; nothing else hard-codes a world dimension.
 // Everything here is data: the other modules read it, nothing here imports them.
 
 export const WORLD = {

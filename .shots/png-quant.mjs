@@ -1,4 +1,5 @@
 // Re-encodes a Chrome PNG frame as a palette PNG small enough for the entry's screenshot cap.
+// Keeps screenshots under 256 KiB for the dossier gate.
 // Usage: node .shots/png-quant.mjs <in.png> <out.png> [maxColors]
 //
 // The frame is decoded (8-bit RGB or RGBA, non-interlaced), histogrammed on a 6-bit colour

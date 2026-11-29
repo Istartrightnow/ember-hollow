@@ -1,4 +1,5 @@
 // Keyboard, mouse and pointer lock: everything the game needs to know about the hands on the
+// Pointer lock is requested only after a user gesture, per browser security rules.
 // keyboard, held in one place. This module knows nothing about the game itself. It only
 // records what is held, what was pressed since the last frame, and how far the mouse moved.
 export class Input {

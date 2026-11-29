@@ -1,4 +1,5 @@
 // The whole look of the hollow is drawn here, pixel by pixel, into one small canvas atlas,
+// One atlas keeps texture switches out of the render hot path.
 // plus a second atlas that holds only the light the glowing kinds give off. No image file is
 // loaded and no texture is borrowed: every tile is arithmetic on a seed.
 import * as THREE from '../vendor/three.module.min.js';

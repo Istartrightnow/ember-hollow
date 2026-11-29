@@ -1,4 +1,5 @@
 // Ember Hollow's make-minecraft-01 entry point (Node 22+, standard library only).
+// Keep vendor/makefun-game.ts untouched so the dossier matches the gate's.
 //
 // The game itself is the game/ folder beside this file: plain static files that a desktop
 // browser loads offline (game/index.html and its ES modules, three.js vendored under

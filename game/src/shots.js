@@ -1,4 +1,5 @@
 // Staged scenes for the entry's screenshots: ?shot=start|play|build|end freezes the game in a
+// Each scene poses the player and edits blocks so the frame reads as a finished room.
 // pose worth photographing and sets window.__shotReady once it has rendered. These are the
 // game's own frames, held still; the tool that grabs them only presses the shutter.
 import { B, WORLD } from './config.js';

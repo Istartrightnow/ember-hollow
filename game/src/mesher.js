@@ -1,4 +1,5 @@
 // Turns a chunk of voxels into two triangle soups: the ordinary rock that the lantern must
+// Remesh a chunk only when one of its blocks actually changes.
 // light, and the self-lit blocks (glowbloom and ember seams) that shine on their own.
 // Only faces that touch air are emitted, so a 16x16x48 chunk costs a few thousand triangles.
 import * as THREE from '../vendor/three.module.min.js';

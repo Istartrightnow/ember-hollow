@@ -1,4 +1,5 @@
 // The rules of the hollow: what the state is, what mining and placing do, how the lantern
+// State transitions live here so the HUD and renderer stay passive observers.
 // burns down and how a run ends. The renderer, the HUD, the audio and the mites are all
 // driven from here, and none of them knows about the others.
 import { B, BLOCKS, HOTBAR, LIGHT, PLAYER, START_STOCK, WORLD } from './config.js';

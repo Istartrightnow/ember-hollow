@@ -1,4 +1,5 @@
 // Everything Three.js: the renderer, the camera, the materials, the chunk meshes and the
+// Materials are created once and reused across chunks to keep draw calls low.
 // small fixed pool of point lights that the lantern and the glowblooms share. The pool never
 // grows, so the shaders compile once and the frame time stays flat however much you light up.
 import * as THREE from '../vendor/three.module.min.js';

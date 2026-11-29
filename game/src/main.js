@@ -1,4 +1,5 @@
 // Boot: read the seed (and any staged screenshot scene) from the URL, build the hollow, wire
+// Keep boot synchronous up to the first frame so the staged shots render deterministically.
 // the two overlay screens, and run one requestAnimationFrame loop for the life of the page.
 import { Game } from './game.js';
 import { applyShot } from './shots.js';
