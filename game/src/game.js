@@ -24,7 +24,7 @@ export class Game {
     this.mites = new Mites(this.view.scene);
     this.state = 'title';
     this.time = 0;
-    this.stats = { score: 0, seams: 0, lit: 0 };
+    this.stats = { score: 0, seams: 0, lit: 0, peakLit: 0, time: 0 };
     this.inventory = {};
     this.selected = 0;
     this.mineCooldown = 0;
@@ -62,7 +62,7 @@ export class Game {
     this.inventory = { ...START_STOCK };
     this.selected = 0;
     this.lightLevel = LIGHT.start;
-    this.stats = { score: 0, seams: 0, lit: 0 };
+    this.stats = { score: 0, seams: 0, lit: 0, peakLit: 0, time: 0 };
     this.mineCooldown = 0;
     this.placeCooldown = 0;
     this.paused = false;
@@ -112,7 +112,7 @@ export class Game {
       this.turnHead();
       if (!this.paused) this.step(dt);
       this.applyCamera();
-    } else {
+    } else if (!this.cameraLock) {
       // the title and the death screen get their own slow drift; nothing else may move the camera
       this.idleCamera(dt, this.state === 'posed');
     }
@@ -149,6 +149,7 @@ export class Game {
   }
 
   step(dt) {
+    this.stats.time += dt;
     this.player.update(dt, this.input, this.world);
     this.light.setLantern(this.player.eye, this.lightLevel);
 
@@ -190,6 +191,7 @@ export class Game {
     if (this.hudTimer <= 0) {
       this.hudTimer = 0.25;
       this.stats.lit = this.light.litArea(15, 0.3);
+      this.stats.peakLit = Math.max(this.stats.peakLit, this.stats.lit);
     }
     this.hud.setStats(this.lightLevel, this.stats.score, this.stats.lit);
 

@@ -16,7 +16,7 @@ const FACES = [
   { n: [0, 0, -1], shade: 0.86, c: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]], uv: [[0, 0], [1, 0], [1, 1], [0, 1]] },
 ];
 
-const SELF_LIT = new Set([B.glow, B.ember]);
+const SELF_LIT = new Set([B.glow, B.ember, B.crystal]);
 
 class Builder {
   constructor() {

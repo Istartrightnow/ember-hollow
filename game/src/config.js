@@ -21,6 +21,8 @@ export const B = {
   ember: 5,
   ash: 6,
   veil: 7,
+  moss: 8,
+  crystal: 9,
 };
 
 // Per kind: the atlas tile its six faces use, how hard it is to break, and what it costs
@@ -33,6 +35,8 @@ export const BLOCKS = {
   [B.ember]: { name: 'Ember seam', tile: 4, mineable: true, drop: B.ember, score: 150, lights: { range: 5, strength: 0.55 } },
   [B.ash]: { name: 'Ash', tile: 5, mineable: true, drop: B.dirt, score: 3 },
   [B.veil]: { name: 'Veilstone', tile: 6, mineable: false, drop: 0, score: 0 },
+  [B.moss]: { name: 'Mossstone', tile: 7, mineable: true, drop: B.dirt, score: 4 },
+  [B.crystal]: { name: 'Cold crystal', tile: 8, mineable: true, drop: B.stone, score: 14 },
 };
 
 // The hotbar, in slot order: what you can carry and put back down.
@@ -79,9 +83,10 @@ export const MITE = {
 export const COLORS = {
   fog: 0x090c18,
   ambient: 0x1d2842,
-  ambientIntensity: 0.5,
+  ambientIntensity: 0.34,
   lantern: 0xff9a3c,
   glow: 0x86e0e6,
   ember: 0xff7a2e,
   mite: 0x9a4bd8,
+  crystal: 0x8fd4ff,
 };

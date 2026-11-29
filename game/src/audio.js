@@ -1,5 +1,6 @@
-// Every sound in the hollow is synthesised here on the spot: oscillators, a noise buffer and
-// gain envelopes. No audio file is loaded, so the game is silent-by-nature offline and small.
+// Every sound in the hollow is made here on the spot, from oscillators, one noise buffer and
+// gain envelopes. Nothing is loaded from disk, so the game stays one folder of static files and
+// plays offline. Browsers only allow audio after a user gesture, which is why start() exists.
 export class AudioKit {
   constructor() {
     this.ctx = null;
@@ -7,7 +8,7 @@ export class AudioKit {
     this.noise = null;
   }
 
-  /** Browsers only allow audio after a gesture, so this runs from the first click or key. */
+  /** Called from the first click or key: creates (or resumes) the shared audio context. */
   start() {
     if (this.ctx) {
       if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -22,13 +23,13 @@ export class AudioKit {
     this.noise = this.buildNoise(2);
   }
 
+  /** Two seconds of brown-ish noise: softer than white, closer to rock and ash. */
   buildNoise(seconds) {
-    const len = Math.floor(this.ctx.sampleRate * seconds);
-    const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const length = Math.floor(this.ctx.sampleRate * seconds);
+    const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
     let last = 0;
-    for (let i = 0; i < len; i++) {
-      // brown-ish noise: softer than white, closer to rock and ash
+    for (let i = 0; i < length; i++) {
       const white = Math.random() * 2 - 1;
       last = (last + 0.02 * white) / 1.02;
       data[i] = last * 3.2;
@@ -36,6 +37,7 @@ export class AudioKit {
     return buffer;
   }
 
+  /** One short oscillator note, optionally swept to another frequency. */
   tone({ freq = 220, to = null, type = 'sine', dur = 0.2, gain = 0.2, delay = 0, curve = 'exp' }) {
     if (!this.ctx) return;
     const t0 = this.ctx.currentTime + delay;
@@ -55,6 +57,7 @@ export class AudioKit {
     osc.stop(t0 + dur + 0.05);
   }
 
+  /** A filtered burst of the noise buffer, for rock, dust and fire. */
   hiss({ dur = 0.25, gain = 0.2, cutoff = 1200, delay = 0, sweepTo = null }) {
     if (!this.ctx) return;
     const t0 = this.ctx.currentTime + delay;
@@ -72,6 +75,7 @@ export class AudioKit {
     src.start(t0, Math.random() * 1.2, dur + 0.05);
   }
 
+  /** Breaking a block: stone, deadwood or soft earth each have their own voice. */
   mine(kind) {
     if (kind === 'stone') {
       this.hiss({ dur: 0.16, gain: 0.16, cutoff: 900, sweepTo: 260 });
@@ -90,6 +94,7 @@ export class AudioKit {
     this.hiss({ dur: 0.1, gain: 0.1, cutoff: 1800, sweepTo: 600 });
   }
 
+  /** The reward sound: an ember seam feeding the lantern. */
   ember() {
     this.tone({ freq: 528, to: 792, type: 'sine', dur: 0.34, gain: 0.16 });
     this.tone({ freq: 792, to: 1056, type: 'triangle', dur: 0.5, gain: 0.08, delay: 0.07 });
@@ -100,11 +105,13 @@ export class AudioKit {
     this.tone({ freq: 392, to: 587, type: 'sine', dur: 0.28, gain: 0.1 });
   }
 
+  /** A shadow mite biting: a falling growl under a low rush. */
   bite() {
     this.tone({ freq: 260, to: 48, type: 'sawtooth', dur: 0.42, gain: 0.17 });
     this.hiss({ dur: 0.35, gain: 0.12, cutoff: 400, sweepTo: 120 });
   }
 
+  /** A mite burning away in the light. */
   burn() {
     this.hiss({ dur: 0.3, gain: 0.16, cutoff: 5200, sweepTo: 700 });
     this.tone({ freq: 720, to: 300, type: 'triangle', dur: 0.22, gain: 0.1 });
@@ -114,6 +121,7 @@ export class AudioKit {
     this.tone({ freq: 90, to: 70, type: 'sine', dur: 0.5, gain: 0.1 });
   }
 
+  /** The lantern guttering out: a long fall into the low end. */
   gameOver() {
     this.tone({ freq: 150, to: 42, type: 'sine', dur: 2.2, gain: 0.3 });
     this.tone({ freq: 96, to: 34, type: 'triangle', dur: 2.6, gain: 0.18, delay: 0.15 });

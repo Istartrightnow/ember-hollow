@@ -2,6 +2,7 @@
 // small fixed pool of point lights that the lantern and the glowblooms share. The pool never
 // grows, so the shaders compile once and the frame time stays flat however much you light up.
 import * as THREE from '../vendor/three.module.min.js';
+import { Bloom } from './bloom.js';
 import { B, COLORS, WORLD } from './config.js';
 import { buildChunk } from './mesher.js';
 import { Sparks } from './sparks.js';
@@ -16,11 +17,13 @@ export class WorldView {
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.setClearColor(COLORS.fog, 1);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.18;
+    this.renderer.toneMappingExposure = 1.3;
+
+    this.bloom = new Bloom(this.renderer, { threshold: 0.5, strength: 1.6, vignette: 0.22 });
 
     this.scene = new THREE.Scene();
     // a cold, dense haze so depth reads as blue-black rather than plain black
-    this.scene.fog = new THREE.FogExp2(COLORS.fog, 0.075);
+    this.scene.fog = new THREE.FogExp2(COLORS.fog, 0.03);
 
     this.camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.05, 260);
     this.camera.rotation.order = 'YXZ';
@@ -43,9 +46,12 @@ export class WorldView {
 
     this.ambient = new THREE.AmbientLight(COLORS.ambient, COLORS.ambientIntensity);
     this.scene.add(this.ambient);
+    // a cold fill from above: keeps the stone blue in shadow so the warm lantern reads as fire
+    this.skyFill = new THREE.HemisphereLight(0x33507e, 0x0c0710, 0.75);
+    this.scene.add(this.skyFill);
 
-    this.lantern = new THREE.PointLight(COLORS.lantern, 14, 18, 2);
-    this.lanternBase = 14;
+    this.lantern = new THREE.PointLight(COLORS.lantern, 18, 20, 2);
+    this.lanternBase = 18;
     this.scene.add(this.lantern);
 
     this.glowPool = [];
@@ -62,6 +68,8 @@ export class WorldView {
     this.sparks = new Sparks(this.scene);
 
     window.addEventListener('resize', () => this.resize());
+    const buffer = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    this.bloom.setSize(buffer.x, buffer.y);
   }
 
   makeHighlight() {
@@ -81,6 +89,8 @@ export class WorldView {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    this.bloom.setSize(size.x, size.y);
   }
 
   setWorld(world) {
@@ -128,8 +138,8 @@ export class WorldView {
   updateLights(eye, level, glowBlocks) {
     const t = Math.max(0, Math.min(1, level / 100));
     this.lantern.position.copy(eye);
-    this.lantern.distance = 7 + 16 * t;
-    this.lanternBase = 7 + 48 * t;
+    this.lantern.distance = 8 + 18 * t;
+    this.lanternBase = 10 + 58 * t;
     this.lantern.intensity = this.lanternBase;
     this.lantern.color.setHex(t > 0.3 ? COLORS.lantern : 0xff5a24);
 
@@ -159,7 +169,7 @@ export class WorldView {
       const s = performance.now() * 0.001;
       this.lantern.intensity = this.lanternBase * (1 + Math.sin(s * 11.3) * 0.035 + Math.sin(s * 5.1 + 1.7) * 0.022);
     }
-    this.renderer.render(this.scene, this.camera);
+    this.bloom.render(this.scene, this.camera);
   }
 }
 

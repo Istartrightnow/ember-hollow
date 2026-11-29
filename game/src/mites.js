@@ -4,6 +4,25 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { B, COLORS, MITE } from './config.js';
 
+// A soft violet cloud, so a mite reads as a smudge of the dark with two coals in it rather
+// than a floating gem. One texture is painted at boot and shared by every aura.
+let auraTexture = null;
+function makeAura() {
+  if (auraTexture) return auraTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(150, 90, 210, 0.85)');
+  grad.addColorStop(0.35, 'rgba(90, 40, 160, 0.42)');
+  grad.addColorStop(1, 'rgba(30, 10, 60, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  auraTexture = new THREE.CanvasTexture(canvas);
+  auraTexture.colorSpace = THREE.SRGBColorSpace;
+  return auraTexture;
+}
+
 export class Mites {
   constructor(scene) {
     this.scene = scene;
@@ -14,7 +33,9 @@ export class Mites {
 
     this.coreGeo = new THREE.OctahedronGeometry(0.3, 0);
     this.shellGeo = new THREE.OctahedronGeometry(0.46, 0);
+    this.eyeGeo = new THREE.SphereGeometry(0.07, 8, 6);
     this.coreMat = new THREE.MeshBasicMaterial({ color: 0x12060f });
+    this.eyeMat = new THREE.MeshBasicMaterial({ color: 0xff3a5c, fog: false });
     this.shellMat = new THREE.MeshBasicMaterial({
       color: COLORS.mite,
       transparent: true,
@@ -23,6 +44,16 @@ export class Mites {
       depthWrite: false,
       fog: false,
     });
+    const auraMat = new THREE.SpriteMaterial({
+      map: makeAura(),
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+    });
+    this.auraMat = auraMat;
   }
 
   reset() {
@@ -52,12 +83,19 @@ export class Mites {
     const core = new THREE.Mesh(this.coreGeo, this.coreMat);
     // each mite fades on its own phase, so give it its own shell material
     const shell = new THREE.Mesh(this.shellGeo, this.shellMat.clone());
-    mesh.add(core, shell);
+    const aura = new THREE.Sprite(this.auraMat.clone());
+    aura.scale.set(1.9, 1.9, 1);
+    // two hot eyes on the face that turns toward the walker
+    const eyeA = new THREE.Mesh(this.eyeGeo, this.eyeMat);
+    const eyeB = new THREE.Mesh(this.eyeGeo, this.eyeMat);
+    eyeA.position.set(-0.13, 0.06, 0.36);
+    eyeB.position.set(0.13, 0.06, 0.36);
+    mesh.add(aura, core, shell, eyeA, eyeB);
     mesh.position.set(x, y, z);
     const scale = 0.8 + Math.random() * 0.5;
     mesh.scale.setScalar(scale);
     this.group.add(mesh);
-    this.list.push({ mesh, shell, phase: Math.random() * Math.PI * 2, scale, alive: true });
+    this.list.push({ mesh, shell, aura, phase: Math.random() * Math.PI * 2, scale, alive: true });
     return mesh;
   }
 
@@ -100,7 +138,8 @@ export class Mites {
       mite.mesh.lookAt(eye.x, eye.y, eye.z);
       const pulse = 0.75 + Math.sin(mite.phase * 1.7) * 0.25;
       mite.mesh.scale.setScalar(mite.scale * pulse);
-      mite.shell.material.opacity = 0.18 + pulse * 0.16;
+      mite.shell.material.opacity = 0.22 + pulse * 0.2;
+      if (mite.aura) mite.aura.material.opacity = 0.34 + pulse * 0.26;
 
       // mites cannot follow you into solid rock
       if (world.get(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z)) !== B.air) {

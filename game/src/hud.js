@@ -10,6 +10,11 @@ const SWATCH = {
   [B.ember]: 'radial-gradient(circle at 46% 52%, #fff0c0 0%, #ff9a3c 30%, #b02a10 75%, #3a1208 100%)',
 };
 
+const formatTime = (seconds) => {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
 export class Hud {
   constructor() {
     this.root = document.getElementById('hud');
@@ -28,6 +33,8 @@ export class Hud {
     this.finalScore = document.getElementById('finalScore');
     this.finalSeams = document.getElementById('finalSeams');
     this.finalLit = document.getElementById('finalLit');
+    this.finalTime = document.getElementById('finalTime');
+    this.goalEl = document.getElementById('goal');
 
     this.slots = [];
     for (let i = 0; i < HOTBAR.length; i++) {
@@ -62,6 +69,12 @@ export class Hud {
     this.lightRow.classList.toggle('low', l <= 25);
     this.scoreValue.textContent = String(score);
     this.litValue.textContent = String(lit);
+    // the goal line follows the moment: it tells you what to do before the dark does
+    if (this.goalEl) {
+      this.goalEl.innerHTML = l <= 25
+        ? 'Goal · <b>the lantern is dying</b> — break an ember seam before the dark closes in'
+        : 'Goal · <b>feed the lantern</b> from ember seams and hold the dark back with glowbloom';
+    }
     // the dark closes in as the lantern dies
     this.vignette.style.opacity = String(0.42 + (1 - l / 100) * 0.5);
   }
@@ -98,7 +111,8 @@ export class Hud {
     if (on && stats) {
       this.finalScore.textContent = String(stats.score);
       this.finalSeams.textContent = String(stats.seams);
-      this.finalLit.textContent = String(stats.lit);
+      this.finalLit.textContent = String(stats.peakLit ?? stats.lit ?? 0);
+      this.finalTime.textContent = formatTime(stats.time ?? 0);
     }
   }
 

@@ -1,10 +1,11 @@
 // Crystal sparks: the only loose light in the hollow. Breaking an ember seam or a glowbloom
-// throws a handful of additive points that arc out, fall and burn out. One fixed pool, one
-// draw call, and dead points are parked far below the world rather than resized.
+// throws a handful of additive points that arc out, fall and burn out. One fixed pool and one
+// draw call; a dead point is parked far below the world instead of resizing the buffers.
 import * as THREE from '../vendor/three.module.min.js';
 
 const MAX = 420;
 const GRAVITY = 9.5;
+const PARKED_Y = -999;
 
 const EMBER_PALETTE = [
   [1.0, 0.64, 0.24],
@@ -12,12 +13,14 @@ const EMBER_PALETTE = [
   [0.92, 0.28, 0.05],
 ];
 const GLOW_PALETTE = [
-  [0.60, 1.0, 0.94],
-  [0.32, 0.86, 0.80],
-  [0.18, 0.62, 0.60],
+  [0.6, 1.0, 0.94],
+  [0.32, 0.86, 0.8],
+  [0.18, 0.62, 0.6],
 ];
 
 let texture = null;
+
+/** A soft white dot, so a point reads as an ember rather than a hard pixel square. */
 function sparkTexture() {
   if (texture) return texture;
   const canvas = document.createElement('canvas');
@@ -38,7 +41,7 @@ export class Sparks {
   constructor(scene) {
     this.positions = new Float32Array(MAX * 3);
     this.colors = new Float32Array(MAX * 3);
-    for (let i = 0; i < MAX; i++) this.positions[i * 3 + 1] = -999;
+    for (let i = 0; i < MAX; i++) this.positions[i * 3 + 1] = PARKED_Y;
 
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute(
@@ -51,7 +54,6 @@ export class Sparks {
     );
 
     this.material = new THREE.PointsMaterial({
-      // soft round sprites read as embers; bare points render as hard squares
       map: sparkTexture(),
       size: 0.09,
       vertexColors: true,
@@ -68,13 +70,13 @@ export class Sparks {
 
     this.parts = [];
     for (let i = 0; i < MAX; i++) {
-      this.parts.push({ x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0, life: 0, max: 1, r: 0, g: 0, b: 0 });
+      this.parts.push({ x: 0, y: PARKED_Y, z: 0, vx: 0, vy: 0, vz: 0, life: 0, max: 1, r: 0, g: 0, b: 0 });
     }
     this.next = 0;
     this.dirty = false;
   }
 
-  /** Throw a burst of sparks out of a block centre. Kind picks the palette. */
+  /** Throw a burst of sparks out of a block centre. `kind` picks the palette. */
   burst(x, y, z, kind = 'ember', count = 24) {
     const palette = kind === 'glow' ? GLOW_PALETTE : EMBER_PALETTE;
     for (let i = 0; i < count; i++) {
@@ -99,9 +101,11 @@ export class Sparks {
     }
   }
 
+  /** Step every live particle: gravity, drag, fade and upload the changed buffers. */
   update(dt) {
     if (dt <= 0) return;
     const drag = Math.exp(-1.8 * dt);
+
     for (let i = 0; i < MAX; i++) {
       const p = this.parts[i];
       const o = i * 3;
@@ -110,7 +114,7 @@ export class Sparks {
       this.dirty = true;
       p.life -= dt;
       if (p.life <= 0) {
-        this.positions[o + 1] = -999;
+        this.positions[o + 1] = PARKED_Y;
         this.colors[o] = this.colors[o + 1] = this.colors[o + 2] = 0;
         continue;
       }
@@ -122,7 +126,7 @@ export class Sparks {
       p.y += p.vy * dt;
       p.z += p.vz * dt;
 
-      // fade out smoothly toward the end of the life
+      // smooth fade toward the end of the life
       const k = p.life / p.max;
       const fade = k * k * (3 - 2 * k);
       this.positions[o] = p.x;

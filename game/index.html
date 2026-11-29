@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ember Hollow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 26 16 16 30 6 16Z' fill='%23120a06' stroke='%23ffb673' stroke-width='1.6'/%3E%3Cpath d='M16 10c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12Z' fill='%23ff7a2e'/%3E%3C/svg%3E">
 <style>
   :root {
     --ember: #ff8a3d;
@@ -38,9 +39,17 @@
     border-radius: 3px; padding: 8px 12px;
     backdrop-filter: blur(2px);
   }
-  #stats { top: 18px; left: 18px; min-width: 220px; }
+  #stats { top: 18px; left: 18px; min-width: 250px; }
   .row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #b9a998; }
-  .row b { font-size: 20px; letter-spacing: 0.06em; color: var(--paper); font-variant-numeric: tabular-nums; }
+  .row b { font-size: 22px; letter-spacing: 0.06em; color: var(--paper); font-variant-numeric: tabular-nums; }
+  #goal {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    max-width: 460px; text-align: center; pointer-events: none;
+    font-size: 11px; line-height: 1.5; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #d8c2ab; background: rgba(10,8,16,0.55); border: 1px solid rgba(255,138,61,0.2);
+    border-radius: 3px; padding: 7px 14px;
+  }
+  #goal b { color: var(--ember); font-weight: 600; }
   #lightRow { margin-bottom: 6px; }
   #lightRow b { color: var(--ember); }
   #lightRow.low b { color: #ff5d3a; }
@@ -78,14 +87,28 @@
     background: radial-gradient(ellipse at 50% 46%, rgba(10,6,14,0.10), rgba(4,2,8,0.72) 82%, rgba(4,2,8,0.92) 100%);
     cursor: pointer; text-align: center;
   }
+  #title {
+    background: radial-gradient(ellipse at 50% 42%, rgba(28,10,4,0.06), rgba(4,2,8,0.60) 66%, rgba(3,1,6,0.93) 100%);
+  }
   #over {
     background: radial-gradient(ellipse at 50% 46%, rgba(14,4,6,0.42), rgba(4,2,8,0.92) 78%);
   }
   .screen.hide { display: none; }
-  .card { max-width: 640px; padding: 12px 30px 30px; }
-  .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: #a8674a; }
-  h1 { margin: 10px 0 4px; font-family: Georgia, "Times New Roman", serif; font-size: 68px; letter-spacing: 0.02em; font-weight: 400; color: #f7e5d2; text-shadow: 0 0 34px rgba(255,110,50,0.42); }
-  h1 em { font-style: italic; color: var(--ember); }
+  .card { max-width: 660px; padding: 12px 30px 30px; }
+  .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: #c07a54; }
+  .logo { display: block; width: 96px; height: 96px; margin: 0 auto 2px; animation: ember-breathe 3.6s ease-in-out infinite; }
+  @keyframes ember-breathe {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(255,120,45,0.55)); }
+    50% { transform: scale(1.05); filter: drop-shadow(0 0 26px rgba(255,140,60,0.9)) drop-shadow(0 0 54px rgba(255,70,20,0.5)); }
+  }
+  h1 {
+    margin: 2px 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 84px;
+    letter-spacing: 0.01em; font-weight: 400; line-height: 1;
+    background: linear-gradient(180deg, #fff7e6 0%, #ffdfae 38%, #ffa04a 68%, #e2561b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255,130,50,0.55)) drop-shadow(0 0 54px rgba(255,80,20,0.35));
+  }
+  h1 em { font-style: italic; }
   .tag { font-size: 14px; line-height: 1.6; color: #d3c2b2; max-width: 470px; margin: 6px auto 20px; text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 0 30px rgba(0,0,0,0.8); }
   .kicker { text-shadow: 0 2px 10px #000; }
   .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 auto 22px; max-width: 400px; font-size: 13px; color: #c8b7a8; text-align: left; text-shadow: 0 2px 10px #000; }
@@ -94,9 +117,10 @@
   .screen:hover .cta { background: rgba(255,110,50,0.2); }
   #over h1 { color: #e8c4b6; text-shadow: 0 0 40px rgba(180,40,30,0.5); }
   #over h1 em { color: #ff5d3a; }
-  .final { display: flex; gap: 34px; justify-content: center; margin: 6px 0 20px; }
-  .final div { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: #a08d7f; }
-  .final b { display: block; margin-top: 4px; font-size: 30px; letter-spacing: 0.02em; color: #f3e2d0; font-variant-numeric: tabular-nums; }
+  .final { display: flex; gap: 30px; justify-content: center; margin: 10px 0 18px; }
+  .final div { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #a08d7f; }
+  .final b { display: block; margin-top: 4px; font-size: 28px; letter-spacing: 0.02em; color: #f3e2d0; font-variant-numeric: tabular-nums; }
+  #over .verdict { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #d99a7c; margin: 4px 0 16px; text-shadow: 0 2px 10px #000; }
   .hint { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7f6f63; margin-top: 14px; }
 </style>
 </head>
@@ -108,11 +132,12 @@
 
   <div id="hud">
     <div id="stats" class="panel">
-      <div class="row" id="lightRow"><span>Lantern</span><b id="lightValue">70</b></div>
+      <div class="row" id="lightRow"><span>Lantern · life</span><b id="lightValue">70</b></div>
       <div id="lightTrack"><div id="lightFill"></div></div>
       <div class="row"><span>Embers</span><b id="scoreValue">0</b></div>
       <div class="row"><span>Lit area</span><b id="litValue">0</b></div>
     </div>
+    <div id="goal">Goal · <b>feed the lantern</b> from ember seams and hold the dark back with glowbloom</div>
     <div id="hotbar"></div>
     <div id="toast"></div>
     <div id="crosshair"></div>
@@ -120,7 +145,20 @@
 
   <div id="title" class="screen">
     <div class="card">
-      <div class="kicker">a voxel hollow</div>
+      <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="halo">
+            <stop offset="0" stop-color="#fff4d6" stop-opacity="0.85"/>
+            <stop offset="0.45" stop-color="#ff9a3c" stop-opacity="0.42"/>
+            <stop offset="1" stop-color="#ff4a10" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="52" r="46" fill="url(#halo)"/>
+        <path d="M50 6 L80 52 L50 94 L20 52 Z" fill="none" stroke="#ffb673" stroke-width="2.6"/>
+        <path d="M50 24 C61 40 70 48 70 61 a20 20 0 0 1-40 0 c0-13 9-21 20-37Z" fill="#ff7a2e"/>
+        <path d="M50 42 c5.5 8.5 9 13 9 18 a9 9 0 0 1-18 0 c0-5 3.5-9.5 9-18Z" fill="#ffe9b8"/>
+      </svg>
+      <div class="kicker">a voxel hollow with no sun</div>
       <h1>Ember <em>Hollow</em></h1>
       <p class="tag">No sun ever came here. Your lantern is the only fire, and it is burning down.
         Break the ember seams out of the stone to keep it alive. Plant glowblooms where you want the dark held back.
@@ -142,10 +180,12 @@
     <div class="card">
       <div class="kicker">the lantern guttered out</div>
       <h1>The Hollow <em>Keeps You</em></h1>
+      <div class="verdict">darkness won — light was your life</div>
       <div class="final">
         <div>Embers<b id="finalScore">0</b></div>
         <div>Ember seams<b id="finalSeams">0</b></div>
-        <div>Lit area<b id="finalLit">0</b></div>
+        <div>Time lit<b id="finalTime">0:00</b></div>
+        <div>Peak lit area<b id="finalLit">0</b></div>
       </div>
       <div class="cta" id="restartCta">Click to light another</div>
       <div class="hint">or press R</div>

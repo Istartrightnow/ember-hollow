@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { hash2 } from './random.js';
 
 export const TILE = 32;
-export const ATLAS_TILES = 4; // 4 x 4 tiles of 32px
+export const ATLAS_TILES = 4; // 4 x 4 tiles of 32px (tiles 0-8 painted, the rest stay black)
 const SIZE = TILE * ATLAS_TILES;
 
 const clamp255 = (v) => (v < 0 ? 0 : v > 255 ? 255 : v | 0);
@@ -14,6 +14,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 // A few crystal centres, so the same shards sit on every block of that kind.
 const GLOW_SHARDS = [[9, 12, 4.2], [21, 10, 3.4], [14, 23, 4.6], [23, 22, 2.6]];
 const EMBER_SHARDS = [[12, 15, 5.2], [21, 18, 4.0], [16, 9, 3.2]];
+const CRYSTAL_SHARDS = [[10, 20, 4.6], [19, 11, 5.4], [23, 23, 3.0], [8, 8, 2.8]];
 
 const shardHeat = (x, y, shards) => {
   let hot = 0;
@@ -84,6 +85,25 @@ const PAINTERS = [
     const facet = Math.sin(x * 0.5) * Math.cos(y * 0.42) * 8;
     const v = 26 + hash2(x, y, 71) * 12 + facet + r * 3;
     return [v * 1.05, v * 0.86, v * 1.4, 0];
+  },
+  // 7 mossstone: cold green growth that creeps over the wet stones
+  (x, y, r) => {
+    const clump = hash2(Math.floor(x / 4), Math.floor(y / 4), 81) * 34 - 17;
+    const vein = hash2(Math.floor(x / 3), Math.floor(y / 5), 82) > 0.78 ? 20 : 0;
+    const grit = hash2(x, y, 83) * 14 - 7;
+    const v = 52 + clump + vein + grit + r * 5;
+    return [v * 0.64, v * 1.08, v * 0.82, 0];
+  },
+  // 8 cold crystal: a pale shard cluster locked in the deep stone
+  (x, y, r) => {
+    const hot = shardHeat(x, y, CRYSTAL_SHARDS);
+    const halo = Math.max(0, 1 - Math.hypot(x - 16, y - 16) / 20) * 0.5;
+    const v = 50 + hash2(x, y, 91) * 16 + r * 4;
+    if (hot > 0) {
+      const k = 0.3 + hot * 0.7;
+      return [mix(70, 176, k), mix(150, 232, k), mix(200, 255, k), 0.12 + hot * 0.3];
+    }
+    return [v * (0.68 + halo * 0.4), v * (0.9 + halo * 0.7), v * (1.2 + halo), 0];
   },
 ];
 

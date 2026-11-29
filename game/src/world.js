@@ -22,19 +22,26 @@ export class World {
 
     for (let z = 0; z < Z; z++) {
       for (let x = 0; x < X; x++) {
-        let h = seaLevel + 7 * (fbm2(x * 0.032, z * 0.032, seed, 4) - 0.5) * 2;
-        h += 3.4 * (noise2(x * 0.11, z * 0.11, seed ^ 0x51ed) - 0.5) * 2;
+        let h = seaLevel + 8.5 * (fbm2(x * 0.032, z * 0.032, seed, 4) - 0.5) * 2;
+        h += 4.2 * (noise2(x * 0.11, z * 0.11, seed ^ 0x51ed) - 0.5) * 2;
+        // jagged ridges so the horizon is more than one smooth hill
+        const ridge = Math.abs(fbm2(x * 0.021 + 11, z * 0.021 - 7, seed ^ 0x7f1b, 3) - 0.5) * 13;
+        h += ridge;
         // a basin in the middle so the spawn point sits in a hollow rather than on a peak
         h -= 4 * Math.max(0, 1 - Math.hypot(x - X / 2, z - Z / 2) / 26) ** 2;
         const height = Math.max(8, Math.min(Y - 6, Math.round(h)));
         this.heights[z * X + x] = height;
 
+        const wet = height < seaLevel + 3;
+        const mossy = noise2(x * 0.085, z * 0.085, seed ^ 0x3a17) > 0.56;
+        const bare = height > seaLevel + 11;
         for (let y = 0; y < height; y++) {
           let kind;
           if (y === 0) kind = B.veil;
           else if (y < height - 4) kind = B.stone;
-          else if (y < height - 1) kind = B.dirt;
-          else kind = B.ash;
+          else if (y < height - 1) kind = wet ? B.moss : B.dirt;
+          else if (bare) kind = B.stone;
+          else kind = wet && mossy ? B.moss : B.ash;
           this.data[idx(x, y, z)] = kind;
         }
       }
@@ -42,6 +49,8 @@ export class World {
 
     this.carveCaves();
     this.seedEmbers();
+    this.seedCrystal();
+    this.seedMoss();
     this.seedGlowbloom();
     this.plantDeadwood();
     this.wallTheEdge();
@@ -75,7 +84,7 @@ export class World {
           if (this.data[idx(x, y, z)] !== B.stone) continue;
           const depth = Math.max(0, top - y);
           const chance = hash3(x, y, z, seed);
-          const richness = 0.0016 + Math.min(0.006, depth * 0.00012);
+          const richness = 0.0024 + Math.min(0.007, depth * 0.00014);
           if (chance < richness) {
             this.data[idx(x, y, z)] = B.ember;
             const spread = rangeInt(rand, 1, 3);
@@ -88,6 +97,51 @@ export class World {
               }
             }
           }
+        }
+      }
+    }
+  }
+
+  // Cold crystal: pale blue shard clusters locked deep in the stone. They catch the
+  // lantern like wet glass, so a deep wall reads as more than one flat grey.
+  seedCrystal() {
+    const seed = this.seed ^ 0x2c9d;
+    const rand = mulberry32(seed);
+    const { x: X, y: Y, z: Z } = WORLD;
+    for (let z = 2; z < Z - 2; z++) {
+      for (let x = 2; x < X - 2; x++) {
+        const top = this.heights[z * X + x];
+        for (let y = 4; y < Math.min(top - 8, Y - 1); y++) {
+          if (this.data[idx(x, y, z)] !== B.stone) continue;
+          if (hash3(x, y, z, seed) < 0.9965) continue;
+          this.data[idx(x, y, z)] = B.crystal;
+          const spread = rangeInt(rand, 1, 4);
+          for (let i = 0; i < spread; i++) {
+            const nx = x + rangeInt(rand, -1, 1);
+            const ny = y + rangeInt(rand, -1, 1);
+            const nz = z + rangeInt(rand, -1, 1);
+            if (this.inside(nx, ny, nz) && this.data[idx(nx, ny, nz)] === B.stone) {
+              this.data[idx(nx, ny, nz)] = B.crystal;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Moss creeps over stone next to open caves, so the deep walls are green as well as grey.
+  seedMoss() {
+    const seed = this.seed ^ 0x4e11;
+    const { x: X, y: Y, z: Z } = WORLD;
+    for (let z = 1; z < Z - 1; z++) {
+      for (let x = 1; x < X - 1; x++) {
+        const top = this.heights[z * X + x];
+        for (let y = 2; y < Math.min(top - 2, Y - 1); y++) {
+          if (this.data[idx(x, y, z)] !== B.stone) continue;
+          let open = this.data[idx(x + 1, y, z)] === B.air || this.data[idx(x - 1, y, z)] === B.air ||
+            this.data[idx(x, y, z + 1)] === B.air || this.data[idx(x, y, z - 1)] === B.air ||
+            this.data[idx(x, y + 1, z)] === B.air;
+          if (open && hash3(x, y, z, seed) > 0.9) this.data[idx(x, y, z)] = B.moss;
         }
       }
     }
@@ -120,8 +174,9 @@ export class World {
     const trunk = (tx, tz) => {
       if (tx < 2 || tx >= X - 2 || tz < 2 || tz >= Z - 2) return;
       const top = this.heights[tz * X + tx];
-      if (this.data[idx(tx, top - 1, tz)] !== B.ash) return;
-      const height = rangeInt(rand, 3, 6);
+      const ground = this.data[idx(tx, top - 1, tz)];
+      if (ground !== B.ash && ground !== B.dirt && ground !== B.moss) return;
+      const height = rangeInt(rand, 4, 7);
       for (let i = 0; i < height; i++) {
         const y = top + i;
         if (y >= Y - 1) break;
@@ -134,7 +189,7 @@ export class World {
         }
       }
     };
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 150; i++) {
       trunk(rangeInt(rand, 2, X - 3), rangeInt(rand, 2, Z - 3));
     }
   }

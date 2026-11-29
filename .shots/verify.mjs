@@ -1,34 +1,39 @@
-// Temporary verification harness: exercises the game's real methods and the real DOM over the
-// DevTools protocol, then reloads the staged screenshot scenes and writes them to .shots/.
+// Verification harness: exercises the game's real methods and the real DOM over the DevTools
+// protocol, prints one JSON report, then reloads the staged scenes and writes their frames to
+// .shots/. Serve the game first (`node serve.ts`); run with `node .shots/verify.mjs`.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = 'http://localhost:8080/';
-const PROFILE = 'C:/Users/admin/ember-hollow/.shots/verify-profile';
+const PORT = 9223;
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-first-run', '--no-default-browser-check',
   '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-  '--remote-debugging-port=9223',
-  `--user-data-dir=${PROFILE}`,
+  `--remote-debugging-port=${PORT}`,
+  `--user-data-dir=${join(tmpdir(), 'ember-verify-profile')}`,
   '--window-size=1280,720', `${BASE}?seed=7`,
 ], { stdio: 'ignore' });
 
-let ws;
-try {
+/** Connect to the page target and give it small promise-based CDP wrappers. */
+async function connect() {
   let target = null;
   for (let i = 0; i < 50 && !target; i++) {
     await sleep(250);
     try {
-      const list = await (await fetch('http://127.0.0.1:9223/json')).json();
+      const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
       target = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
-    } catch {}
+    } catch {
+      // not listening yet
+    }
   }
   if (!target) throw new Error('no page target');
 
-  ws = new WebSocket(target.webSocketDebuggerUrl);
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((res, rej) => {
     ws.addEventListener('open', res, { once: true });
     ws.addEventListener('error', rej, { once: true });
@@ -38,11 +43,13 @@ try {
   const pending = new Map();
   const exceptions = [];
   const consoleErrors = [];
+
   ws.addEventListener('message', (ev) => {
     const msg = JSON.parse(ev.data);
-    if (msg.id && pending.has(msg.id)) {
-      pending.get(msg.id)(msg);
+    const resolve = msg.id && pending.get(msg.id);
+    if (resolve) {
       pending.delete(msg.id);
+      resolve(msg);
     }
     if (msg.method === 'Runtime.exceptionThrown') {
       const d = msg.params?.exceptionDetails;
@@ -52,11 +59,14 @@ try {
       consoleErrors.push(msg.params.entry.text);
     }
   });
-  const send = (method, params = {}) => new Promise((res) => {
-    const id = nextId++;
-    pending.set(id, res);
-    ws.send(JSON.stringify({ id, method, params }));
-  });
+
+  const send = (method, params = {}) =>
+    new Promise((res) => {
+      const id = nextId++;
+      pending.set(id, res);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Page.enable');
@@ -70,11 +80,29 @@ try {
     return r.result?.result?.value;
   };
 
+  return { ws, send, evaluate, exceptions, consoleErrors };
+}
+
+/** Load a staged scene and wait until its first frames have rendered. */
+async function waitReady(evaluate) {
+  for (let i = 0; i < 40; i++) {
+    if (await evaluate('window.__shotReady === true')) return true;
+    await sleep(200);
+  }
+  return false;
+}
+
+let ws;
+try {
+  const cdp = await connect();
+  ws = cdp.ws;
+  const { send, evaluate } = cdp;
+
   await sleep(2500);
   const out = {};
   out.loaded = await evaluate('typeof window.__ember');
 
-  // camera: the title screen must drift, and play must be locked to the eye
+  // Camera: the title screen must drift, and play must be locked to the eye.
   out.camera = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -91,7 +119,7 @@ try {
     return { drift: +drift.toFixed(3), stateAfterClick: g.state, lockedToEye: +locked.toFixed(4) };
   })()`);
 
-  // physics: falls to ground, walks under W, single jump rises and lands
+  // Physics: falls to the ground, walks under W, a single jump rises and lands.
   out.physics = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -105,12 +133,12 @@ try {
     g.input.keys.delete('KeyW');
     await wait(300);
     const walked = Math.hypot(g.player.pos.x - start.x, g.player.pos.z - start.z);
-    // wait out any step-up settling before measuring a jump
+    // Wait out any step-up settling before measuring a jump.
     for (let i = 0; i < 60 && !g.player.onGround; i++) await wait(25);
     await wait(200);
     const y0 = g.player.pos.y;
     let peak = y0;
-    // hold until a frame actually sees the key (headless frames can be slow)
+    // Hold until a frame actually sees the key; headless frames can be slow.
     g.input.keys.add('Space');
     const jumpAt = performance.now();
     while (performance.now() - jumpAt < 1000 && g.player.vel.y <= 0) await wait(16);
@@ -127,7 +155,7 @@ try {
     };
   })()`);
 
-  // collision: a two-high stone wall must stop the walker (one block he steps over)
+  // Collision: a three-high stone wall must stop the walker (one block he steps over).
   out.wall = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -137,7 +165,7 @@ try {
     g.player.yaw = 0;
     const px = Math.floor(g.player.pos.x), pz = Math.floor(g.player.pos.z);
     const feet = Math.floor(g.player.pos.y);
-    // flatten a corridor first, so this measures collision and not the terrain
+    // Flatten a corridor first, so this measures collision and not the terrain.
     for (let dz = -6; dz <= 2; dz++) {
       for (let dx = -3; dx <= 3; dx++) {
         g.world.set(px + dx, feet - 1, pz + dz, 1);
@@ -162,7 +190,7 @@ try {
     };
   })()`);
 
-  // mining and placing still pay out the right things
+  // Mining and placing still pay out the right things.
   out.minePlace = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -184,13 +212,18 @@ try {
     return { mined, place: { spent: n0 - g.inventory[1], at: g.world.get(hit2.x + hit2.nx, hit2.y + hit2.ny, hit2.z + hit2.nz) } };
   })()`);
 
-  // ember seam: lantern gain, +2 glowbloom, +1 ember, sparks
+  // An ember seam: lantern gain, +2 glowbloom, +1 ember, sparks.
   out.ember = await evaluate(`(() => {
     const g = window.__ember;
     let found = null;
     for (const s of g.light.sources.values()) if (s.kind === 5) { found = s; break; }
     if (!found) return 'none generated';
-    const before = { light: g.lightLevel, glow: g.inventory[4], ember: g.inventory[5], sparks: g.view.sparks.parts.filter((p) => p.life > 0).length };
+    const before = {
+      light: g.lightLevel,
+      glow: g.inventory[4],
+      ember: g.inventory[5],
+      sparks: g.view.sparks.parts.filter((p) => p.life > 0).length,
+    };
     g.lightLevel = 40;
     g.mine({ x: found.x, y: found.y, z: found.z, id: 5, nx: 0, ny: 1, nz: 0 });
     return {
@@ -202,7 +235,7 @@ try {
     };
   })()`);
 
-  // glowbloom mining also throws sparks, so the scene is alive
+  // Glowbloom mining also throws sparks, so the scene stays alive.
   out.glow = await evaluate(`(() => {
     const g = window.__ember;
     const s = [...g.light.sources.values()].find((v) => v.kind === 4);
@@ -212,7 +245,7 @@ try {
     return { sparksBefore: before, sparksAfter: g.view.sparks.parts.filter((p) => p.life > 0).length, glowTilesLeft: g.inventory[4] };
   })()`);
 
-  // lantern drain: direct 1 second and one second of real frames
+  // Lantern drain: one direct second and one second of real frames.
   out.drain = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -234,7 +267,7 @@ try {
     };
   })()`);
 
-  // a mite in dim light closes in and bites
+  // A mite in dim light closes in and bites.
   out.miteBite = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -244,7 +277,8 @@ try {
     const eye = g.player.eye;
     const fx = -Math.sin(g.player.yaw), fz = -Math.cos(g.player.yaw);
     const x = eye.x + fx * 2.2, y = eye.y, z = eye.z + fz * 2.2;
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) g.world.set(Math.floor(x) + dx, Math.floor(y), Math.floor(z) + dz, 0);
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dz = -1; dz <= 1; dz++) g.world.set(Math.floor(x) + dx, Math.floor(y), Math.floor(z) + dz, 0);
     const lit = g.light.sampleVisible(x, y, z);
     g.mites.spawnAt(x, y, z);
     const before = g.lightLevel;
@@ -257,7 +291,7 @@ try {
     return { lit: +lit.toFixed(2), bit, loss: +(before - g.lightLevel).toFixed(1), mitesLeft: g.mites.list.length };
   })()`);
 
-  // a mite in bright light burns away and pays score
+  // A mite in bright light burns away and pays score.
   out.miteBurn = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -266,14 +300,15 @@ try {
     g.lightLevel = 95;
     const eye = g.player.eye;
     const y = eye.y, x = eye.x + 2.2, z = eye.z;
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) g.world.set(Math.floor(x) + dx, Math.floor(y), Math.floor(z) + dz, 0);
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dz = -1; dz <= 1; dz++) g.world.set(Math.floor(x) + dx, Math.floor(y), Math.floor(z) + dz, 0);
     g.mites.spawnAt(x, y, z);
     const score = g.stats.score;
     await wait(500);
     return { left: g.mites.list.length, scoreGain: g.stats.score - score };
   })()`);
 
-  // the lantern guttering out ends the run, and the real restart button starts a new one
+  // The lantern guttering out ends the run, and the real restart button starts a new one.
   out.gameOver = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
@@ -301,19 +336,15 @@ try {
     return { over, after };
   })()`);
 
-  out.exceptions = exceptions;
-  out.consoleErrors = consoleErrors;
+  out.exceptions = cdp.exceptions;
+  out.consoleErrors = cdp.consoleErrors;
   console.log(JSON.stringify(out, null, 2));
 
-  // staged shots
+  // Staged shots: each scene is its own navigation, so the world is freshly generated.
   for (const name of ['start', 'play', 'build', 'end']) {
     await send('Page.navigate', { url: `${BASE}?seed=7&shot=${name}` });
     await sleep(1600);
-    let ready = false;
-    for (let i = 0; i < 40 && !ready; i++) {
-      ready = await evaluate('window.__shotReady === true');
-      if (!ready) await sleep(200);
-    }
+    const ready = await waitReady(evaluate);
     await sleep(350);
     const png = await send('Page.captureScreenshot', { format: 'png' });
     if (png.result?.data) {
@@ -324,14 +355,11 @@ try {
     }
   }
 
-  // one more shot, from the real mining path: break an ember seam in the build scene and
-  // photograph the sparks it throws
+  // One more frame from the real mining path: break an ember seam in the build scene and
+  // photograph the sparks it throws.
   await send('Page.navigate', { url: `${BASE}?seed=7&shot=build` });
   await sleep(1600);
-  for (let i = 0; i < 40; i++) {
-    if (await evaluate('window.__shotReady === true')) break;
-    await sleep(200);
-  }
+  await waitReady(evaluate);
   const sparkBurst = await evaluate(`(async () => {
     const g = window.__ember;
     const eye = g.player.eye;
