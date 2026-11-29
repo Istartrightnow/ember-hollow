@@ -106,6 +106,26 @@ const PAINTERS = [
     }
     return [v * (0.68 + halo * 0.4), v * (0.9 + halo * 0.7), v * (1.2 + halo), 0];
   },
+  // 9 hearthstone: a cold standing stone with a dead fire ring cut into it
+  (x, y, r) => {
+    const grain = hash2(x, y, 101) * 18 - 9;
+    const v = 58 + grain + r * 5;
+    const ring = Math.abs(Math.hypot(x - 16, y - 17) - 9);
+    const crack = hash2(Math.floor(x / 5), Math.floor(y / 4), 102) > 0.9 ? 1 : 0;
+    const heat = Math.max(0, 1 - ring / 2.2) * 0.5 + crack * 0.2;
+    return [v * 0.98 + heat * 70, v * 0.9 + heat * 32, v * 0.98, heat * 0.55];
+  },
+  // 10 hearthstone relit: the same stone with fire running through the ring
+  (x, y, r) => {
+    const grain = hash2(x, y, 101) * 18 - 9;
+    const v = 64 + grain + r * 5;
+    const ring = Math.abs(Math.hypot(x - 16, y - 17) - 9);
+    const spokes = Math.abs(Math.sin(x * 0.42) * Math.cos(y * 0.37)) > 0.82 ? 1 : 0;
+    const heat = Math.max(0, 1 - ring / 3) * 0.9 + spokes * 0.35 + hash2(x, y, 103) * 0.12;
+    const k = Math.min(1, heat);
+    // hot gold at the ring, falling to deep ember orange: fire, not a portal
+    return [mix(v, 255, k), mix(v * 0.9, 118 + k * 92, k), mix(v * 0.98, 22 + k * 38, k), 0.18 + k * 0.8];
+  },
 ];
 
 function paint(seed, emissive) {

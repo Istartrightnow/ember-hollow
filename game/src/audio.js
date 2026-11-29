@@ -106,6 +106,30 @@ export class AudioKit {
     this.tone({ freq: 392, to: 587, type: 'sine', dur: 0.28, gain: 0.1 });
   }
 
+  /** A hearthstone catching flame: a rising major arpeggio under a rush of heat. */
+  hearth() {
+    this.tone({ freq: 261.6, to: 392, type: 'triangle', dur: 0.5, gain: 0.13 });
+    this.tone({ freq: 392, to: 523.3, type: 'sine', dur: 0.6, gain: 0.12, delay: 0.12 });
+    this.tone({ freq: 523.3, to: 784, type: 'sine', dur: 0.9, gain: 0.09, delay: 0.26 });
+    this.hiss({ dur: 0.5, gain: 0.08, cutoff: 3600, sweepTo: 1200, delay: 0.05 });
+  }
+
+  /** A low, slow heartbeat while the lantern is failing. */
+  heartbeat() {
+    this.tone({ freq: 62, to: 40, type: 'sine', dur: 0.16, gain: 0.24 });
+    this.tone({ freq: 54, to: 36, type: 'sine', dur: 0.14, gain: 0.16, delay: 0.19 });
+  }
+
+  /** All three hearthstones burning: a warm, open chord that resolves upward. */
+  victory() {
+    const notes = [261.6, 329.6, 392, 523.3];
+    notes.forEach((freq, i) => {
+      this.tone({ freq, type: 'triangle', dur: 1.8, gain: 0.1, delay: i * 0.16 });
+    });
+    this.tone({ freq: 784, type: 'sine', dur: 2.4, gain: 0.08, delay: 0.7 });
+    this.hiss({ dur: 2.4, gain: 0.07, cutoff: 2600, sweepTo: 800, delay: 0.1 });
+  }
+
   /** A shadow mite biting: a falling growl under a low rush. */
   bite() {
     this.tone({ freq: 260, to: 48, type: 'sawtooth', dur: 0.42, gain: 0.17 });

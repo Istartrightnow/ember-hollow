@@ -36,6 +36,20 @@ export class Hud {
     this.finalLit = document.getElementById('finalLit');
     this.finalTime = document.getElementById('finalTime');
     this.goalEl = document.getElementById('goal');
+    this.hearthValue = document.getElementById('hearthValue');
+    this.compass = document.getElementById('compass');
+    this.compassArrow = document.getElementById('compassArrow');
+    this.compassText = document.getElementById('compassText');
+    this.edgeLeft = document.getElementById('miteEdgeLeft');
+    this.edgeRight = document.getElementById('miteEdgeRight');
+    this.alarmEl = document.getElementById('alarm');
+    this.pausedEl = document.getElementById('paused');
+    this.pauseHint = document.getElementById('pauseHint');
+    this.won = document.getElementById('won');
+    this.wonScore = document.getElementById('wonScore');
+    this.wonSeams = document.getElementById('wonSeams');
+    this.wonTime = document.getElementById('wonTime');
+    this.wonLit = document.getElementById('wonLit');
 
     this.slots = [];
     for (let i = 0; i < HOTBAR.length; i++) {
@@ -70,14 +84,62 @@ export class Hud {
     this.lightRow.classList.toggle('low', l <= 25);
     this.scoreValue.textContent = String(score);
     this.litValue.textContent = String(lit);
-    // the goal line follows the moment: it tells you what to do before the dark does
-    if (this.goalEl) {
-      this.goalEl.innerHTML = l <= 25
-        ? 'Goal · <b>the lantern is dying</b> — break an ember seam before the dark closes in'
-        : 'Goal · <b>feed the lantern</b> from ember seams and hold the dark back with glowbloom';
-    }
     // the dark closes in as the lantern dies
     this.vignette.style.opacity = String(0.42 + (1 - l / 100) * 0.5);
+  }
+
+  /** The guided first minute, one instruction at a time. */
+  setGuide(step) {
+    if (!this.goalEl) return;
+    const steps = [
+      'Mine the glowing seam (left click)',
+      'Plant a glowbloom (right click, slot with glowbloom)',
+      'Find a Hearthstone',
+    ];
+    this.goalEl.innerHTML = step < steps.length
+      ? `<b>${step + 1}/3</b> ${steps[step]}`
+      : '<b>Relight all 3 Hearthstones</b> — the hollow remembers fire';
+  }
+
+  setHearthstones(lit, total) {
+    if (this.hearthValue) this.hearthValue.textContent = `${lit}/${total}`;
+  }
+
+  /** Point the compass at an unlit hearthstone; `angle` is a CSS rotation in radians. */
+  setCompass(angle, distance, on) {
+    if (!this.compass) return;
+    this.compass.classList.toggle('hide', !on);
+    if (!on) return;
+    this.compassArrow.style.transform = `rotate(${angle}rad)`;
+    this.compassText.textContent = `Hearthstone · ${distance} ${distance === 1 ? 'block' : 'blocks'}`;
+  }
+
+  /** A red pulse on the screen edge the nearest mite is coming from. */
+  setMiteEdge(side, strength) {
+    const value = String(Math.max(0, Math.min(0.85, strength)));
+    this.edgeLeft.style.opacity = side === 'left' ? value : '0';
+    this.edgeRight.style.opacity = side === 'right' ? value : '0';
+  }
+
+  /** The failing-lantern state: a flashing light bar and the standing warning line. */
+  setLightAlarm(on) {
+    this.lightRow.classList.toggle('failing', on);
+    this.alarmEl.classList.toggle('on', on);
+  }
+
+  showPause(on, hint = 'Click to take the mouse back') {
+    this.pausedEl.classList.toggle('hide', !on);
+    if (on) this.pauseHint.textContent = hint;
+  }
+
+  showVictory(on, stats) {
+    this.won.classList.toggle('hide', !on);
+    if (on && stats) {
+      this.wonScore.textContent = String(stats.score);
+      this.wonSeams.textContent = String(stats.seams);
+      this.wonLit.textContent = String(stats.peakLit ?? stats.lit ?? 0);
+      this.wonTime.textContent = formatTime(stats.time ?? 0);
+    }
   }
 
   setHotbar(counts, active) {

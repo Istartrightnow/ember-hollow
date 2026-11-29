@@ -15,7 +15,7 @@ function edit(game, blocks) {
     if (id === B.veil) continue;
     if (game.world.get(x, y, z) === id) continue;
     game.world.set(x, y, z, id);
-    if (id === B.glow || id === B.ember) game.light.add(x, y, z, id);
+    if (id === B.glow || id === B.ember || id === B.hearthLit) game.light.add(x, y, z, id);
     else game.light.remove(x, y, z);
     touched.add(chunkKey(x, z));
   }
@@ -133,6 +133,9 @@ function placed(game, player) {
   game.stats.peakLit = Math.max(game.stats.peakLit, game.stats.lit);
   game.hud.setHotbar(game.inventory, game.selected);
   game.hud.setStats(game.lightLevel, game.stats.score, game.stats.lit);
+  game.hud.setGuide(game.guideStep);
+  game.hud.setHearthstones(game.stats.hearths ?? 0, game.hearths.length);
+  game.updateCompass();
 }
 
 export function applyShot(game, name) {
@@ -226,6 +229,7 @@ export function applyShot(game, name) {
     game.stats.score = 3180;
     game.stats.seams = 16;
     game.stats.time = 214;
+    game.guideStep = 2;
     placed(game, player);
     return;
   }
@@ -277,7 +281,47 @@ export function applyShot(game, name) {
     game.stats.score = 4260;
     game.stats.seams = 21;
     game.stats.time = 302;
+    game.guideStep = 3;
     placed(game, player);
+    return;
+  }
+
+  if (name === 'win') {
+    const floorY = carveChamber(game, player, { reach: 17, half: 9, head: 7 });
+    game.state = 'won';
+    game.lightLevel = 68;
+    game.stats.score = 6120;
+    game.stats.seams = 27;
+    game.stats.hearths = 3;
+    game.stats.lit = 0;
+    game.stats.peakLit = 486;
+    game.stats.time = 424;
+    for (const hearth of game.hearths ?? []) hearth.lit = true;
+
+    // three hearthstones burning across the chamber: the hollow has remembered fire
+    const set = [];
+    for (const [d, s] of [[6, -6], [9, 5], [14, -1]]) {
+      const c = spot(player, d, s);
+      set.push([c.x, floorY + 1, c.z, B.hearthLit]);
+      set.push([c.x, floorY + 2, c.z, B.ember]);
+    }
+    edit(game, set);
+    emberVein(game, player, 16, -8, 8, 2, 6, 0.36);
+    crystalVein(game, player, 15, 5, 8, 3, 6, 0.26);
+    lampPost(game, player, 4, -7, floorY, 2);
+    lampPost(game, player, 12, 7, floorY, 3);
+    const treeSpot = spot(player, 15, -8);
+    tree(game, treeSpot.x, floorY, treeSpot.z, 4);
+
+    game.view.setHighlight(null);
+    game.light.setLantern(player.eye, game.lightLevel);
+    game.hud.setVisible(false);
+    game.hud.showTitle(false);
+    game.hud.showGameOver(false);
+    game.hud.showVictory(true, game.stats);
+    game.cameraLock = true;
+    game.view.camera.position.set(player.eye.x, player.eye.y + 0.18, player.eye.z);
+    game.view.camera.rotation.set(-0.08, player.yaw + 0.06, 0, 'YXZ');
     return;
   }
 

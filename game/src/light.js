@@ -9,10 +9,11 @@ const key = (x, y, z) => `${x},${y},${z}`;
 const CH = WORLD.chunk;
 
 /** The reach and strength of a glowing block kind. */
-const glowStats = (kind) => ({
-  range: kind === B.glow ? 9.5 : 5.5,
-  strength: kind === B.glow ? 1 : 0.6,
-});
+const glowStats = (kind) => {
+  if (kind === B.hearthLit) return { range: 13, strength: 1.35 };
+  if (kind === B.glow) return { range: 9.5, strength: 1 };
+  return { range: 5.5, strength: 0.6 };
+};
 
 export class LightField {
   constructor(world) {
@@ -34,7 +35,7 @@ export class LightField {
       for (let z = 0; z < Z; z++) {
         for (let x = 0; x < X; x++) {
           const id = world.data[x + X * (z + Z * y)];
-          if (id === B.glow || id === B.ember) {
+          if (id === B.glow || id === B.ember || id === B.hearthLit) {
             this.index({ x, y, z, kind: id, ...glowStats(id) });
             found++;
           }

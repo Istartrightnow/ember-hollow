@@ -2,7 +2,7 @@
 // Generation is deterministic from the seed so worlds are reproducible.
 // with caves, ember seams, glowbloom pockets and dead trees. Reads and writes are plain
 // array indexing so meshing, collision, rays and light all agree on the same bytes.
-import { B, BLOCKS, WORLD } from './config.js';
+import { B, BLOCKS, HEARTH, WORLD } from './config.js';
 import { fbm2, hash3, mulberry32, noise2, noise3, rangeInt } from './random.js';
 
 const V = WORLD.x * WORLD.z * WORLD.y;
@@ -14,6 +14,8 @@ export class World {
     this.data = new Uint8Array(V);
     this.heights = new Uint8Array(WORLD.x * WORLD.z);
     this.edits = new Set();
+    this.spawn = null;
+    this.hearths = [];
     this.generate();
   }
 
@@ -55,6 +57,138 @@ export class World {
     this.seedGlowbloom();
     this.plantDeadwood();
     this.wallTheEdge();
+    // The first minute is guided: a seam sits within reach of the spawn, and three
+    // hearthstones wait out in the hollow. Both are deterministic from the seed.
+    this.prepareSpawn();
+    this.placeHearthstones();
+  }
+
+  /**
+   * Choose where the run starts and stand an ember seam on a stone cairn four blocks ahead,
+   * so the player's first look is fuel. The heading comes from the seed, and the same seed
+   * always starts the same way.
+   */
+  prepareSpawn() {
+    const point = this.spawnPoint(WORLD.x / 2 + 3, WORLD.z / 2 - 2);
+    const base = hash3(this.seed, 0x5eed, 0x51a7, 0x2f) * Math.PI * 2;
+    const groundY = point.y - 1;
+    let closest = null;
+
+    for (let i = 0; i < 16; i++) {
+      const candidate = base + (i * Math.PI) / 8;
+      const dx = -Math.sin(candidate);
+      const dz = -Math.cos(candidate);
+      const x = Math.round(point.x + dx * 4);
+      const z = Math.round(point.z + dz * 4);
+      if (x < 4 || z < 4 || x > WORLD.x - 5 || z > WORLD.z - 5) continue;
+      const top = this.topSolidY(x, z);
+      if (top < 1) continue;
+      if (this.get(x, top, z) === B.veil) continue;
+      const entry = { x, z, top, diff: Math.abs(top - groundY) };
+      if (!closest || entry.diff < closest.diff) closest = entry;
+      // Keep the seam near the walker's eye line, so it is visible on the first look.
+      if (entry.diff <= 1) {
+        closest = entry;
+        break;
+      }
+    }
+
+    let yaw = base;
+    let pitch = -0.05;
+    let seam = null;
+
+    if (closest) {
+      const { x, z, top } = closest;
+      let baseY = top + 1;
+      if (top < groundY) {
+        // The best landing is below the spawn: raise a cairn up to the walker's level so
+        // the seam still sits on the eye line instead of far down a slope.
+        for (let y = top + 1; y < point.y; y++) this.data[idx(x, y, z)] = B.stone;
+        baseY = point.y;
+      }
+      // A cairn with the seam at eye height: it reads as a target from the spawn tile.
+      this.data[idx(x, baseY, z)] = B.stone;
+      this.data[idx(x, baseY + 1, z)] = B.ember;
+      for (let dy = 2; dy <= 4 && baseY + dy < WORLD.y; dy++) this.data[idx(x, baseY + dy, z)] = B.air;
+      // Aim the first look at the seam itself, not merely in its direction.
+      const aimX = x + 0.5 - point.x;
+      const aimZ = z + 0.5 - point.z;
+      yaw = Math.atan2(-aimX, -aimZ);
+      pitch = Math.atan2(baseY + 1.5 - (point.y + 1.64), Math.hypot(aimX, aimZ));
+      seam = { x, y: baseY + 1, z };
+    }
+
+    if (!seam) {
+      // A broken seed still gets a target: set the seam into the ground just ahead.
+      const x = Math.floor(point.x);
+      const z = Math.floor(point.z) - 3;
+      const top = this.topSolidY(x, z);
+      if (top > 0 && this.get(x, top, z) !== B.veil) {
+        this.data[idx(x, top, z)] = B.ember;
+        seam = { x, y: top, z };
+        yaw = 0;
+        pitch = Math.atan2(top + 0.5 - (point.y + 1.64), 3);
+      }
+    }
+
+    this.spawn = { ...point, yaw, pitch, seam };
+  }
+
+  /**
+   * Three fixed hearthstones per seed: dim standing stones on the surface around spawn. The
+   * bearings and radii are drawn from the seed, so the same seed has the same three stones.
+   */
+  placeHearthstones() {
+    const rand = mulberry32(this.seed ^ 0x4ea27);
+    const start = this.spawn ?? this.spawnPoint(WORLD.x / 2, WORLD.z / 2);
+    const groundY = start.y - 1;
+    const base = rand() * Math.PI * 2;
+    const radii = [12, 15, 18];
+    this.hearths = [];
+
+    for (let i = 0; i < HEARTH.count; i++) {
+      let placed = null;
+      for (let attempt = 0; attempt < 48 && !placed; attempt++) {
+        const angle = base + (i * Math.PI * 2) / HEARTH.count + (rand() - 0.5) * 1.2;
+        const radius = radii[i] + (rand() - 0.5) * 4;
+        const x = Math.round(start.x + Math.cos(angle) * radius);
+        const z = Math.round(start.z + Math.sin(angle) * radius);
+        if (x < 5 || z < 5 || x > WORLD.x - 6 || z > WORLD.z - 6) continue;
+        if (Math.hypot(x + 0.5 - start.x, z + 0.5 - start.z) < 9) continue;
+        if (this.hearths.some((h) => Math.hypot(h.x - x, h.z - z) < 4)) continue;
+        if (start.seam && Math.hypot(start.seam.x - x, start.seam.z - z) < 4) continue;
+        const top = this.topSolidY(x, z);
+        if (top < 1 || Math.abs(top - groundY) > 4) continue;
+        const ground = this.get(x, top, z);
+        if (ground === B.veil || ground === B.wood) continue;
+        if (this.get(x, top + 1, z) !== B.air) continue;
+        placed = { x, y: top + 1, z };
+      }
+
+      if (!placed) {
+        // The ring found no footing: put the stone on the first clear ground beside spawn.
+        for (let r = 9; r <= 20 && !placed; r++) {
+          for (let a = 0; a < 16 && !placed; a++) {
+            const angle = (a * Math.PI) / 8;
+            const x = Math.round(start.x + Math.cos(angle) * r);
+            const z = Math.round(start.z + Math.sin(angle) * r);
+            if (x < 4 || z < 4 || x > WORLD.x - 5 || z > WORLD.z - 5) continue;
+            if (this.hearths.some((h) => Math.hypot(h.x - x, h.z - z) < 3)) continue;
+            const top = this.topSolidY(x, z);
+            if (top < 1 || this.get(x, top + 1, z) !== B.air) continue;
+            placed = { x, y: top + 1, z };
+          }
+        }
+      }
+
+      if (!placed) continue;
+      // Clear the air above so the stone is visible, then set the dim block.
+      for (let dy = 1; dy <= 2 && placed.y + dy < WORLD.y; dy++) {
+        this.data[idx(placed.x, placed.y + dy, placed.z)] = B.air;
+      }
+      this.data[idx(placed.x, placed.y, placed.z)] = B.hearth;
+      this.hearths.push({ ...placed, lit: false });
+    }
   }
 
   // Winding tunnels and chambers left by whatever was here before the dark.

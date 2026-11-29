@@ -156,11 +156,11 @@ export class WorldView {
         light.intensity = 0;
         continue;
       }
-      const kind = entry.g.kind === B.ember ? 'ember' : 'glow';
+      const kind = entry.g.kind === B.ember ? 'ember' : entry.g.kind === B.hearthLit ? 'hearth' : 'glow';
       light.position.set(entry.g.x + 0.5, entry.g.y + 0.55, entry.g.z + 0.5);
-      light.color.setHex(kind === 'ember' ? COLORS.ember : COLORS.glow);
-      light.distance = kind === 'ember' ? 7.5 : 9.5;
-      light.intensity = kind === 'ember' ? 9 : 8;
+      light.color.setHex(kind === 'ember' ? COLORS.ember : kind === 'hearth' ? COLORS.lantern : COLORS.glow);
+      light.distance = kind === 'ember' ? 7.5 : kind === 'hearth' ? 17 : 9.5;
+      light.intensity = kind === 'ember' ? 9 : kind === 'hearth' ? 24 : 8;
     }
   }
 

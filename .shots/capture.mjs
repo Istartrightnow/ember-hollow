@@ -9,7 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const BASE = 'http://localhost:8080/';
 const seed = process.argv[2] ?? '7';
-const SHOTS = ['start', 'play', 'build', 'end'];
+const SHOTS = ['start', 'play', 'build', 'end', 'win'];
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-first-run', '--no-default-browser-check',
@@ -77,7 +77,7 @@ try {
     await send('Page.navigate', { url: `${BASE}?seed=${seed}&shot=${name}` });
     await sleep(1500);
     let ready = false;
-    for (let i = 0; i < 40 && !ready; i++) {
+    for (let i = 0; i < 120 && !ready; i++) {
       ready = await evaluate('window.__shotReady === true');
       if (!ready) await sleep(200);
     }

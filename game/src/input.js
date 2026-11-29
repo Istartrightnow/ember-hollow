@@ -13,6 +13,7 @@ export class Input {
     this.wheel = 0;
     this.locked = false;
     this.onLockChange = null;
+    this.onLockError = null;
     this.onGesture = null;
 
     // Keys the browser would otherwise use for scrolling or tabbing stay with the game.
@@ -66,6 +67,10 @@ export class Input {
       this.onLockChange?.(this.locked);
     });
 
+    // A refused lock is a normal browser state (a second request too soon, or no support).
+    // The game turns it into a visible pause card rather than a frozen camera.
+    document.addEventListener('pointerlockerror', () => this.onLockError?.());
+
     // A touch is a gesture too, which is all the audio needs.
     window.addEventListener('touchstart', () => this.onGesture?.(), { passive: true });
   }
@@ -86,7 +91,7 @@ export class Input {
   requestLock() {
     if (this.locked) return;
     const pending = this.canvas.requestPointerLock?.();
-    if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    if (pending && typeof pending.catch === 'function') pending.catch(() => this.onLockError?.());
   }
 
   /** Take the mouse movement since the last call, then reset it. */

@@ -24,6 +24,8 @@ export const B = {
   veil: 7,
   moss: 8,
   crystal: 9,
+  hearth: 10,
+  hearthLit: 11,
 };
 
 // Per kind: the atlas tile its six faces use, how hard it is to break, and what it costs
@@ -38,6 +40,9 @@ export const BLOCKS = {
   [B.veil]: { name: 'Veilstone', tile: 6, mineable: false, drop: 0, score: 0 },
   [B.moss]: { name: 'Mossstone', tile: 7, mineable: true, drop: B.dirt, score: 4 },
   [B.crystal]: { name: 'Cold crystal', tile: 8, mineable: true, drop: B.stone, score: 14 },
+  // Hearthstones are the win condition: cold, unbreakable standing stones until kindled.
+  [B.hearth]: { name: 'Hearthstone', tile: 9, mineable: false, drop: 0, score: 0 },
+  [B.hearthLit]: { name: 'Hearthstone', tile: 10, mineable: false, drop: 0, score: 0, lights: { range: 13, strength: 1.35 } },
 };
 
 // The hotbar, in slot order: what you can carry and put back down.
@@ -50,7 +55,7 @@ export const PLAYER = {
   height: 1.8,
   radius: 0.32,
   walk: 4.7,
-  sprint: 7.1,
+  sprint: 7.52, // 1.6x the walk speed
   jump: 8.4,
   gravity: 26,
   reach: 6,
@@ -67,6 +72,15 @@ export const LIGHT = {
   glowRestRadius: 4.5,
   biteLoss: 11,
   miteBurnScore: 75,
+  sprintDrain: 1.3, // a run costs a little more fuel than a walk
+};
+
+// The win condition. A hearthstone needs a healthy lantern to kindle, and pays for it.
+export const HEARTH = {
+  count: 3,
+  cost: 20,
+  min: 25,
+  score: 250,
 };
 
 export const MITE = {

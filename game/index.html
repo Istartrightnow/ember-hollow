@@ -57,6 +57,44 @@
   #lightTrack { position: relative; height: 7px; margin: 6px 0 10px; background: #1b1420; border-radius: 4px; overflow: hidden; }
   #lightFill { position: absolute; inset: 0 auto 0 0; width: 70%; background: linear-gradient(90deg, #7a2410, var(--ember) 55%, #ffd08a); transition: width 120ms linear; }
   #lightMark { position: absolute; top: -2px; bottom: -2px; width: 1px; background: rgba(255,230,200,0.35); }
+  #lightRow.failing b { color: #ff3d2e; }
+  #lightRow.failing #lightFill { animation: light-fail 0.7s steps(2, end) infinite; }
+  #lightRow.failing + #lightTrack { box-shadow: 0 0 0 1px rgba(255, 60, 40, 0.6), 0 0 18px rgba(255, 50, 30, 0.35); }
+  @keyframes light-fail {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.9) saturate(1.4); }
+  }
+
+  /* the compass to the nearest unlit hearthstone */
+  #compass {
+    position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px; padding: 4px 11px;
+    background: rgba(10, 8, 16, 0.52); border: 1px solid rgba(255, 138, 61, 0.22); border-radius: 3px;
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #d8c2ab;
+    pointer-events: none;
+  }
+  #compass.hide { display: none; }
+  #compassArrow {
+    display: inline-block; font-size: 13px; line-height: 1; color: var(--ember);
+    text-shadow: 0 0 8px rgba(255, 120, 50, 0.9); transition: transform 120ms linear;
+  }
+
+  /* the red edge pulse when a mite closes in */
+  .mite-edge { position: absolute; top: 0; bottom: 0; width: 16%; opacity: 0; pointer-events: none; transition: opacity 90ms linear; }
+  #miteEdgeLeft { left: 0; background: linear-gradient(90deg, rgba(255,46,32,0.85), rgba(255,46,32,0.16) 55%, rgba(255,46,32,0)); }
+  #miteEdgeRight { right: 0; background: linear-gradient(270deg, rgba(255,46,32,0.85), rgba(255,46,32,0.16) 55%, rgba(255,46,32,0)); }
+
+  #alarm {
+    position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #ff6a4a;
+    text-shadow: 0 2px 10px #000, 0 0 18px rgba(255, 60, 30, 0.6);
+    opacity: 0; transition: opacity 200ms ease; pointer-events: none;
+  }
+  #alarm.on { opacity: 1; animation: alarm-blink 1.1s ease-in-out infinite; }
+  @keyframes alarm-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
 
   #hotbar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
   .slot {
@@ -123,6 +161,44 @@
   .final b { display: block; margin-top: 4px; font-size: 28px; letter-spacing: 0.02em; color: #f3e2d0; font-variant-numeric: tabular-nums; }
   #over .verdict { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #d99a7c; margin: 4px 0 16px; text-shadow: 0 2px 10px #000; }
   .hint { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7f6f63; margin-top: 14px; }
+
+  /* the victory card: all three hearthstones burning */
+  #won { background: radial-gradient(ellipse at 50% 46%, rgba(60, 20, 6, 0.34), rgba(4, 2, 8, 0.9) 78%); }
+  #won::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.65;
+    background-image: radial-gradient(circle, rgba(255,150,70,0.9) 0 1px, transparent 2px), radial-gradient(circle, rgba(255,110,40,0.6) 0 1px, transparent 2px);
+    background-size: 173px 211px, 97px 151px;
+    background-position: 20px 120%, 60px 80%;
+    animation: won-embers 9s linear infinite;
+  }
+  @keyframes won-embers {
+    from { background-position: 20px 120%, 60px 80%; }
+    to { background-position: 20px -20%, 60px -60%; }
+  }
+  #won .card { position: relative; z-index: 1; }
+  #won h1 { color: #ffe6c2; text-shadow: 0 0 40px rgba(255, 120, 40, 0.55); }
+  #won h1 em { color: #ffd08a; }
+  #won .verdict { color: #ffcf8a; }
+
+  /* paused / mouse lost */
+  #paused { z-index: 6; background: rgba(4, 2, 8, 0.55); backdrop-filter: blur(1.5px); }
+  .pause-card {
+    min-width: 300px; padding: 20px 32px 24px; text-align: center;
+    background: rgba(10, 8, 16, 0.86); border: 1px solid rgba(255, 138, 61, 0.35);
+    border-radius: 3px; box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+  }
+  .pause-title { font-family: Georgia, "Times New Roman", serif; font-size: 34px; letter-spacing: 0.04em; color: #ffe0b8; margin: 8px 0 10px; }
+  .pause-hint { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #c8b7a8; }
+
+  /* no WebGL, or a boot that threw: a page that still tells you what happened */
+  #fatal { z-index: 10; background: radial-gradient(ellipse at 50% 46%, rgba(40, 8, 4, 0.5), rgba(3, 1, 6, 0.97) 76%); cursor: default; }
+  #fatal h1 { font-size: 46px; line-height: 1.1; margin: 6px 0 14px; }
+  #fatal .tag { max-width: 520px; }
+  #fatal .fatal-detail {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; line-height: 1.5;
+    color: #c08d76; max-width: 640px; margin: 10px auto 0; word-break: break-word;
+  }
+  #fatal .fatal-detail:empty { display: none; }
 </style>
 </head>
 <body>
@@ -132,13 +208,21 @@
   <div id="flash"></div>
 
   <div id="hud">
+    <div id="miteEdgeLeft" class="mite-edge"></div>
+    <div id="miteEdgeRight" class="mite-edge"></div>
     <div id="stats" class="panel">
       <div class="row" id="lightRow"><span>Lantern · life</span><b id="lightValue">70</b></div>
       <div id="lightTrack"><div id="lightFill"></div></div>
       <div class="row"><span>Embers</span><b id="scoreValue">0</b></div>
+      <div class="row"><span>Hearthstones</span><b id="hearthValue">0/3</b></div>
       <div class="row"><span>Lit area</span><b id="litValue">0</b></div>
     </div>
-    <div id="goal">Goal · <b>feed the lantern</b> from ember seams and hold the dark back with glowbloom</div>
+    <div id="goal"><b>1/3</b> Mine the glowing seam (left click)</div>
+    <div id="compass" class="hide">
+      <span id="compassArrow">▲</span>
+      <span id="compassText">Hearthstone · 0 blocks</span>
+    </div>
+    <div id="alarm">Lantern failing, mine an ember seam</div>
     <div id="hotbar"></div>
     <div id="toast"></div>
     <div id="crosshair"></div>
@@ -163,9 +247,11 @@
       <h1>Ember <em>Hollow</em></h1>
       <p class="tag">No sun ever came here. Your lantern is the only fire, and it is burning down.
         Break the ember seams out of the stone to keep it alive. Plant glowblooms where you want the dark held back.
-        The shadow mites cannot abide light — and they drink the last of yours.</p>
+        The shadow mites cannot abide light — and they drink the last of yours. Relight the three Hearthstones
+        and the hollow remembers fire.</p>
       <div class="keys">
         <kbd>W A S D</kbd><span>walk the hollow</span>
+        <kbd>Shift</kbd><span>sprint</span>
         <kbd>Mouse</kbd><span>look around</span>
         <kbd>Space</kbd><span>jump</span>
         <kbd>Left click</kbd><span>mine a block</span>
@@ -173,7 +259,7 @@
         <kbd>1 – 5 / wheel</kbd><span>pick a block</span>
       </div>
       <div class="cta" id="startCta">Click to kindle</div>
-      <div class="hint">press Esc to release the mouse</div>
+      <div class="hint">press Esc to pause · click to take the mouse back</div>
     </div>
   </div>
 
@@ -190,6 +276,39 @@
       </div>
       <div class="cta" id="restartCta">Click to light another</div>
       <div class="hint">or press R</div>
+    </div>
+  </div>
+
+  <div id="won" class="screen hide">
+    <div class="card">
+      <div class="kicker">all three hearthstones burn again</div>
+      <h1>The Hollow <em>Remembers Fire</em></h1>
+      <div class="verdict">victory — the dark holds its breath</div>
+      <div class="final">
+        <div>Embers<b id="wonScore">0</b></div>
+        <div>Ember seams<b id="wonSeams">0</b></div>
+        <div>Time<b id="wonTime">0:00</b></div>
+        <div>Peak lit area<b id="wonLit">0</b></div>
+      </div>
+      <div class="cta" id="wonCta">Click to light another</div>
+      <div class="hint">or press R</div>
+    </div>
+  </div>
+
+  <div id="paused" class="screen hide">
+    <div class="pause-card">
+      <div class="kicker">the hollow waits</div>
+      <div class="pause-title">Paused</div>
+      <div class="pause-hint" id="pauseHint">Click to take the mouse back</div>
+    </div>
+  </div>
+
+  <div id="fatal" class="screen hide">
+    <div class="card">
+      <div class="kicker">this hollow will not open</div>
+      <h1>Ember Hollow needs WebGL</h1>
+      <p class="tag">Try Chrome or Edge with hardware acceleration on.</p>
+      <p class="fatal-detail" id="fatalDetail"></p>
     </div>
   </div>
 </div>

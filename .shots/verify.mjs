@@ -86,7 +86,7 @@ async function connect() {
 
 /** Load a staged scene and wait until its first frames have rendered. */
 async function waitReady(evaluate) {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 120; i++) {
     if (await evaluate('window.__shotReady === true')) return true;
     await sleep(200);
   }
@@ -107,6 +107,9 @@ try {
   out.camera = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const g = window.__ember;
+    // Headless Chrome cannot grant pointer lock; without this the game correctly pauses on the
+    // resulting pointerlockerror and the movement checks would measure a frozen run.
+    g.input.requestLock = () => {};
     g.load(7); g.state = 'title'; g.hud.showTitle(true);
     await wait(120);
     const a = g.view.camera.position.clone();
@@ -146,7 +149,10 @@ try {
     g.input.keys.delete('Space');
     const t0 = performance.now();
     while (performance.now() - t0 < 1300) { await wait(16); peak = Math.max(peak, g.player.pos.y); }
-    await wait(400);
+    // Slow headless frames stretch the fall; wait for the landing instead of guessing.
+    const t1 = performance.now();
+    while (performance.now() - t1 < 4000 && !g.player.onGround) await wait(25);
+    await wait(200);
     return {
       start,
       walked: +walked.toFixed(2),
@@ -315,7 +321,8 @@ try {
     const g = window.__ember;
     g.mites.reset(); g.mites.timer = 1e9;
     g.lightLevel = 0.4;
-    await wait(800);
+    const t0 = performance.now();
+    while (performance.now() - t0 < 6000 && g.state === 'playing') await wait(25);
     const over = {
       state: g.state,
       light: g.lightLevel,
@@ -342,7 +349,7 @@ try {
   console.log(JSON.stringify(out, null, 2));
 
   // Staged shots: each scene is its own navigation, so the world is freshly generated.
-  for (const name of ['start', 'play', 'build', 'end']) {
+  for (const name of ['start', 'play', 'build', 'end', 'win']) {
     await send('Page.navigate', { url: `${BASE}?seed=7&shot=${name}` });
     await sleep(1600);
     const ready = await waitReady(evaluate);
