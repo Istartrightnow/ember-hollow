@@ -197,6 +197,36 @@ try {
     };
   })()`);
 
+  // Compass: points at the nearest unlit Hearthstone relative to the camera's facing.
+  out.compass = await evaluate(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = window.__ember;
+    g.load(7); g.state = 'title'; g.begin();
+    g.mites.reset(); g.mites.timer = 1e9;
+    await wait(300);
+    const hearth = (g.hearths || []).find((h) => !h.lit);
+    if (!hearth) return { error: 'no unlit hearth' };
+    const groundY = hearth.y - 1;
+    const readArrow = () => {
+      const el = document.getElementById('compassArrow');
+      const m = (el?.style?.transform || '').match(/rotate\\(([-0-9.]+)rad\\)/);
+      return m ? +parseFloat(m[1]) : null;
+    };
+    g.player.spawnAt({ x: hearth.x + 0.5, y: groundY, z: hearth.z + 0.5 + 5 }, 0);
+    g.player.yaw = 0; g.updateCompass();
+    const up = readArrow();
+    g.player.yaw = Math.PI / 2; g.updateCompass();
+    const right = readArrow();
+    g.player.yaw = Math.PI; g.updateCompass();
+    const down = readArrow();
+    const ok = up !== null && right !== null && down !== null &&
+      Math.abs(up) < 1e-3 &&
+      Math.abs(right - Math.PI / 2) < 1e-3 &&
+      (Math.abs(down - Math.PI) < 1e-3 || Math.abs(down + Math.PI) < 1e-3);
+    if (!ok) throw new Error('compass check failed: ' + JSON.stringify({ up, right, down }));
+    return { up: +up.toFixed(6), right: +right.toFixed(6), down: +down.toFixed(6), ok };
+  })()`);
+
   // Mining and placing still pay out the right things.
   out.minePlace = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));

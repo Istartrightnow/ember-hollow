@@ -42,6 +42,7 @@ export class Game {
     this.heartbeat = 0;
     this.lowWarned = false;
     this.paused = false;
+    this._hearthHit = false;
 
     this.lightTimer = 0;
     this.input.onGesture = () => {
@@ -106,6 +107,7 @@ export class Game {
     this.hud.setHearthstones(0, this.hearths.length);
     this.hud.setCompass(0, 0, false);
     this.hud.setMiteEdge(null, 0);
+    this.view.syncHearthFx(this.hearths);
     this.hud.setLightAlarm(false);
     this.hud.showPause(false);
     this.hud.showGameOver(false);
@@ -194,6 +196,7 @@ export class Game {
     }
 
     this.tickLights(dt);
+    this.view.updateHearthFx?.(dt, this.time);
     this.view.sparks?.update(dt);
     this.view.render();
     this.input.endFrame();
@@ -218,10 +221,12 @@ export class Game {
     }
     const dx = best.x + 0.5 - eye.x;
     const dz = best.z + 0.5 - eye.z;
-    const bearing = Math.atan2(-dx, -dz);
-    const delta = Math.atan2(Math.sin(bearing - this.player.yaw), Math.cos(bearing - this.player.yaw));
-    // CSS rotates clockwise; a target to the player's right has a negative yaw delta.
-    this.hud.setCompass(-delta, Math.max(1, Math.round(bestD)), true);
+    // Bearing in the same yaw convention as player.forward: forward is (-sin yaw, -cos yaw).
+    // angle = atan2(rightComponent, forwardComponent), rightComponent = dx*cos - dz*sin.
+    const right = dx * Math.cos(this.player.yaw) - dz * Math.sin(this.player.yaw);
+    const forward = -dx * Math.sin(this.player.yaw) - dz * Math.cos(this.player.yaw);
+    const angle = Math.atan2(right, forward);
+    this.hud.setCompass(angle, Math.max(1, Math.round(bestD)), true);
   }
 
   applyCamera() {
@@ -271,6 +276,12 @@ export class Game {
 
     const hit = this.player.raycast(this.world, PLAYER.reach);
     this.view.setHighlight(hit);
+    const onHearth = !!(hit && hit.id === B.hearth);
+    if (onHearth && !this._hearthHit) {
+      if (this.lightLevel < HEARTH.min) this.hud.toast('Your lantern is too weak. Mine an ember seam first', 2400);
+      else this.hud.toast('Hearthstone, right click to relight it', 2400);
+    }
+    this._hearthHit = onHearth;
 
     if (this.input.mouse.left && this.mineCooldown <= 0) {
       this.mine(hit);
@@ -353,7 +364,7 @@ export class Game {
       this.hud.setMiteEdge(null, 0);
     }
 
-    const failing = this.lightLevel < HEARTH.min;
+    const failing = this.lightLevel < LIGHT.warnBelow;
     this.hud.setLightAlarm(failing);
     if (failing) {
       this.heartbeat -= dt;
@@ -377,12 +388,26 @@ export class Game {
     this.hud.setGuide(this.guideStep);
     if (this.guideStep === 1) this.hud.toast('seam broken — leave a light behind', 2200);
     else if (this.guideStep === 2) this.hud.toast('glowbloom planted — find a Hearthstone', 2200);
-    else this.hud.toast('a Hearthstone — right click it with 25+ light', 2600);
+    else this.hud.toast('a Hearthstone — right click to relight it', 2600);
   }
 
   select(index) {
+    if (index === this.selected) {
+      this.hud.setHotbar(this.inventory, this.selected);
+      return;
+    }
     this.selected = index;
     this.hud.setHotbar(this.inventory, this.selected);
+    const id = HOTBAR[index];
+    const name = BLOCKS[id]?.name ?? '';
+    const use = {
+      [B.stone]: 'place it to build',
+      [B.dirt]: 'fill a gap',
+      [B.wood]: 'bridge the gap',
+      [B.glow]: 'plant it to hold back the dark',
+      [B.ember]: 'place it as a light',
+    }[id] ?? 'use it';
+    this.hud.toast(`${name}, ${use}`, 1800);
   }
 
   mine(hit) {
@@ -465,7 +490,7 @@ export class Game {
     }
     if (!hearth) return;
     if (this.lightLevel < HEARTH.min) {
-      this.hud.toast(`the lantern is too dim — ${HEARTH.min} light to kindle`, 1700);
+      this.hud.toast('Your lantern is too weak. Mine an ember seam first', 1700);
       return;
     }
 
@@ -474,6 +499,7 @@ export class Game {
     this.remeshAround(hearth.x, hearth.z);
     this.light.add(hearth.x, hearth.y, hearth.z, B.hearthLit);
     hearth.lit = true;
+    this.view.removeHearthFx(hearth.x, hearth.y, hearth.z);
     this.stats.hearths += 1;
     this.stats.score += HEARTH.score;
     this.view.sparks?.burst(hearth.x + 0.5, hearth.y + 0.5, hearth.z + 0.5, 'ember', 64);

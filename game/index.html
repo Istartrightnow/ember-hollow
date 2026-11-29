@@ -107,6 +107,7 @@
   .slot .swatch { width: 34px; height: 34px; border-radius: 2px; box-shadow: inset 0 0 6px rgba(0,0,0,0.55); }
   .slot .glyph { position: absolute; top: 3px; left: 5px; font-size: 10px; color: #9a8a7c; letter-spacing: 0.08em; }
   .slot .count { position: absolute; bottom: 2px; right: 5px; font-size: 12px; font-variant-numeric: tabular-nums; color: #f0e3d4; text-shadow: 0 1px 2px #000; }
+  .slot .name { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: 0.06em; color: #b9a998; white-space: nowrap; text-shadow: 0 1px 2px #000; }
   .slot.empty .swatch { opacity: 0.25; }
   .slot.empty .count { color: #7b6d61; }
 
@@ -133,26 +134,30 @@
     background: radial-gradient(ellipse at 50% 46%, rgba(14,4,6,0.42), rgba(4,2,8,0.92) 78%);
   }
   .screen.hide { display: none; }
-  .card { max-width: 660px; padding: 12px 30px 30px; }
+  .card { max-width: 660px; padding: 8px 28px 18px; }
   .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: #c07a54; }
-  .logo { display: block; width: 96px; height: 96px; margin: 0 auto 2px; animation: ember-breathe 3.6s ease-in-out infinite; }
+  .logo { display: block; width: 84px; height: 84px; margin: 0 auto 0; animation: ember-breathe 3.6s ease-in-out infinite; }
   @keyframes ember-breathe {
     0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(255,120,45,0.55)); }
     50% { transform: scale(1.05); filter: drop-shadow(0 0 26px rgba(255,140,60,0.9)) drop-shadow(0 0 54px rgba(255,70,20,0.5)); }
   }
   h1 {
-    margin: 2px 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 84px;
+    margin: 0 0 4px; font-family: Georgia, "Times New Roman", serif; font-size: 64px;
     letter-spacing: 0.01em; font-weight: 400; line-height: 1;
     background: linear-gradient(180deg, #fff7e6 0%, #ffdfae 38%, #ffa04a 68%, #e2561b 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 18px rgba(255,130,50,0.55)) drop-shadow(0 0 54px rgba(255,80,20,0.35));
   }
   h1 em { font-style: italic; }
-  .tag { font-size: 14px; line-height: 1.6; color: #d3c2b2; max-width: 470px; margin: 6px auto 20px; text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 0 30px rgba(0,0,0,0.8); }
+  .tag { font-size: 13px; line-height: 1.45; color: #d3c2b2; max-width: 470px; margin: 2px auto 8px; text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 0 30px rgba(0,0,0,0.8); }
   .kicker { text-shadow: 0 2px 10px #000; }
-  .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 auto 22px; max-width: 400px; font-size: 13px; color: #c8b7a8; text-align: left; text-shadow: 0 2px 10px #000; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 auto 8px; max-width: 360px; font-size: 12px; color: #c8b7a8; text-align: left; text-shadow: 0 2px 10px #000; }
+  .howto { display: flex; gap: 12px; justify-content: center; margin: 0 auto 8px; max-width: 620px; flex-wrap: wrap; }
+  .howto .step { width: 190px; text-align: center; }
+  .howto .step svg { width: 100%; height: 46px; display: block; margin: 0 auto 2px; }
+  .howto .step span { font-size: 10.5px; line-height: 1.25; color: #d3c2b2; text-shadow: 0 2px 8px #000; }
   .keys kbd { font-family: inherit; border: 1px solid #4a3a34; border-bottom-width: 2px; border-radius: 3px; padding: 2px 7px; font-size: 12px; color: #eddcc8; background: rgba(255,255,255,0.04); }
-  .cta { display: inline-block; margin-top: 4px; padding: 12px 26px; border: 1px solid rgba(255,138,61,0.6); border-radius: 2px; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: #ffcda2; background: rgba(255,110,50,0.10); }
+  .cta { display: inline-block; margin-top: 2px; padding: 10px 22px; border: 1px solid rgba(255,138,61,0.6); border-radius: 2px; font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: #ffcda2; background: rgba(255,110,50,0.10); }
   .screen:hover .cta { background: rgba(255,110,50,0.2); }
   #over h1 { color: #e8c4b6; text-shadow: 0 0 40px rgba(180,40,30,0.5); }
   #over h1 em { color: #ff5d3a; }
@@ -160,7 +165,7 @@
   .final div { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #a08d7f; }
   .final b { display: block; margin-top: 4px; font-size: 28px; letter-spacing: 0.02em; color: #f3e2d0; font-variant-numeric: tabular-nums; }
   #over .verdict { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #d99a7c; margin: 4px 0 16px; text-shadow: 0 2px 10px #000; }
-  .hint { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7f6f63; margin-top: 14px; }
+  .hint { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #7f6f63; margin-top: 6px; }
 
   /* the victory card: all three hearthstones burning */
   #won { background: radial-gradient(ellipse at 50% 46%, rgba(60, 20, 6, 0.34), rgba(4, 2, 8, 0.9) 78%); }
@@ -257,6 +262,52 @@
         <kbd>Left click</kbd><span>mine a block</span>
         <kbd>Right click</kbd><span>place the selected block</span>
         <kbd>1 – 5 / wheel</kbd><span>pick a block</span>
+      </div>
+      <div class="howto">
+        <div class="step">
+          <svg viewBox="0 0 90 64" aria-hidden="true">
+            <polygon points="45,8 78,26 45,44 12,26" fill="#5a5762" stroke="#7c7885" stroke-width="1.2"/>
+            <polygon points="12,26 45,44 45,58 12,40" fill="#46434e" stroke="#7c7885" stroke-width="1.2"/>
+            <polygon points="78,26 45,44 45,58 78,40" fill="#3a3742" stroke="#7c7885" stroke-width="1.2"/>
+            <path d="M24 30 L66 30" stroke="#ff9a3c" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="34" cy="30" r="2.4" fill="#ffd08a"/>
+            <circle cx="56" cy="30" r="2.4" fill="#ffd08a"/>
+          </svg>
+          <span>1. Mine glowing ember seams</span>
+        </div>
+        <div class="step">
+          <svg viewBox="0 0 90 64" aria-hidden="true">
+            <polygon points="45,24 70,38 45,52 20,38" fill="#3a3240" stroke="#6a5a52" stroke-width="1.2"/>
+            <polygon points="20,38 45,52 45,60 20,46" fill="#2a2430" stroke="#6a5a52" stroke-width="1.2"/>
+            <polygon points="70,38 45,52 45,60 70,46" fill="#221c28" stroke="#6a5a52" stroke-width="1.2"/>
+            <rect x="43" y="2" width="4" height="22" fill="#ffb060" opacity="0.7"/>
+            <circle cx="45" cy="20" r="6" fill="#ff9a3c" opacity="0.35"/>
+            <polygon points="45,4 49,10 41,10" fill="#ff8a3d"/>
+          </svg>
+          <span>2. Follow the compass to a glowing Hearthstone</span>
+        </div>
+        <div class="step">
+          <svg viewBox="0 0 90 64" aria-hidden="true">
+            <g transform="translate(8,20)">
+              <polygon points="18,0 34,9 18,18 2,9" fill="#5a4020" stroke="#ff9a3c" stroke-width="1"/>
+              <polygon points="2,9 18,18 18,30 2,21" fill="#3a2810" stroke="#ff9a3c" stroke-width="1"/>
+              <polygon points="34,9 18,18 18,30 34,21" fill="#2a1c08" stroke="#ff9a3c" stroke-width="1"/>
+            </g>
+            <g transform="translate(30,14)">
+              <polygon points="18,0 34,9 18,18 2,9" fill="#5a4020" stroke="#ff9a3c" stroke-width="1"/>
+              <polygon points="2,9 18,18 18,30 2,21" fill="#3a2810" stroke="#ff9a3c" stroke-width="1"/>
+              <polygon points="34,9 18,18 18,30 34,21" fill="#2a1c08" stroke="#ff9a3c" stroke-width="1"/>
+            </g>
+            <g transform="translate(52,20)">
+              <polygon points="18,0 34,9 18,18 2,9" fill="#5a4020" stroke="#ff9a3c" stroke-width="1"/>
+              <polygon points="2,9 18,18 18,30 2,21" fill="#3a2810" stroke="#ff9a3c" stroke-width="1"/>
+              <polygon points="34,9 18,18 18,30 34,21" fill="#2a1c08" stroke="#ff9a3c" stroke-width="1"/>
+            </g>
+            <rect x="62" y="4" width="22" height="14" rx="2" fill="#ff8a3d"/>
+            <text x="73" y="14" font-size="9" text-anchor="middle" fill="#fff7e6" font-family="sans-serif">3/3</text>
+          </svg>
+          <span>3. Right click to relight it. Light all 3 to win</span>
+        </div>
       </div>
       <div class="cta" id="startCta">Click to kindle</div>
       <div class="hint">press Esc to pause · click to take the mouse back</div>

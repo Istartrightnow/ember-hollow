@@ -64,7 +64,10 @@ export class Hud {
       const count = document.createElement('div');
       count.className = 'count';
       count.textContent = '0';
-      slot.append(swatch, glyph, count);
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = BLOCKS[HOTBAR[i]]?.name ?? '';
+      slot.append(swatch, glyph, count, name);
       this.hotbarEl.append(slot);
       this.slots.push({ el: slot, count });
     }
