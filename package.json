@@ -2,7 +2,8 @@
   "name": "ember-hollow",
   "private": true,
   "type": "module",
-  "description": "Ember Hollow: a voxel hollow lit only by your lantern.",
+  "description": "Ember Hollow, a voxel survival game with a twist",
+  "keywords": ["ember-hollow", "voxel", "survival", "game"],
   "license": "MIT",
   "engines": {
     "node": ">=22.18"
