@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Hollow</title>
+<style>
+  :root {
+    --ember: #ff8a3d;
+    --ember-dim: #7a3a18;
+    --glow: #7fe6d0;
+    --ink: #0a0810;
+    --paper: #efe6dc;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05040a; }
+  body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: var(--paper); user-select: none; }
+  #stage { position: fixed; inset: 0; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* veil that closes in as the lantern dies */
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.55;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(4,2,8,0.92) 100%);
+    transition: opacity 220ms linear;
+  }
+  #flash {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(255,120,60,0.30), rgba(120,20,10,0.55));
+    transition: opacity 300ms ease-out;
+  }
+
+  #hud { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 500ms ease; }
+  #hud.on { opacity: 1; }
+
+  .panel {
+    position: absolute; background: rgba(10, 8, 16, 0.62);
+    border: 1px solid rgba(255, 138, 61, 0.28);
+    border-radius: 3px; padding: 8px 12px;
+    backdrop-filter: blur(2px);
+  }
+  #stats { top: 18px; left: 18px; min-width: 220px; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #b9a998; }
+  .row b { font-size: 20px; letter-spacing: 0.06em; color: var(--paper); font-variant-numeric: tabular-nums; }
+  #lightRow { margin-bottom: 6px; }
+  #lightRow b { color: var(--ember); }
+  #lightRow.low b { color: #ff5d3a; }
+  #lightTrack { position: relative; height: 7px; margin: 6px 0 10px; background: #1b1420; border-radius: 4px; overflow: hidden; }
+  #lightFill { position: absolute; inset: 0 auto 0 0; width: 70%; background: linear-gradient(90deg, #7a2410, var(--ember) 55%, #ffd08a); transition: width 120ms linear; }
+  #lightMark { position: absolute; top: -2px; bottom: -2px; width: 1px; background: rgba(255,230,200,0.35); }
+
+  #hotbar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .slot {
+    width: 66px; height: 66px; position: relative;
+    background: rgba(8,6,14,0.72); border: 1px solid rgba(180,150,130,0.28); border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 100ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .slot.active { border-color: var(--ember); box-shadow: 0 0 14px rgba(255,138,61,0.45); transform: translateY(-5px); }
+  .slot .swatch { width: 34px; height: 34px; border-radius: 2px; box-shadow: inset 0 0 6px rgba(0,0,0,0.55); }
+  .slot .glyph { position: absolute; top: 3px; left: 5px; font-size: 10px; color: #9a8a7c; letter-spacing: 0.08em; }
+  .slot .count { position: absolute; bottom: 2px; right: 5px; font-size: 12px; font-variant-numeric: tabular-nums; color: #f0e3d4; text-shadow: 0 1px 2px #000; }
+  .slot.empty .swatch { opacity: 0.25; }
+  .slot.empty .count { color: #7b6d61; }
+
+  #crosshair {
+    position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  #crosshair.on { opacity: 0.85; }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: rgba(255,240,225,0.9); box-shadow: 0 0 3px #000; }
+  #crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
+  #crosshair::after { top: 6px; left: 0; height: 2px; width: 14px; }
+
+  #toast { position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%); font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: #ffd7ac; opacity: 0; transition: opacity 300ms ease; text-shadow: 0 2px 8px #000; }
+
+  .screen {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 46%, rgba(10,6,14,0.10), rgba(4,2,8,0.72) 82%, rgba(4,2,8,0.92) 100%);
+    cursor: pointer; text-align: center;
+  }
+  #over {
+    background: radial-gradient(ellipse at 50% 46%, rgba(14,4,6,0.42), rgba(4,2,8,0.92) 78%);
+  }
+  .screen.hide { display: none; }
+  .card { max-width: 640px; padding: 12px 30px 30px; }
+  .kicker { font-size: 11px; letter-spacing: 0.5em; text-transform: uppercase; color: #a8674a; }
+  h1 { margin: 10px 0 4px; font-family: Georgia, "Times New Roman", serif; font-size: 68px; letter-spacing: 0.02em; font-weight: 400; color: #f7e5d2; text-shadow: 0 0 34px rgba(255,110,50,0.42); }
+  h1 em { font-style: italic; color: var(--ember); }
+  .tag { font-size: 14px; line-height: 1.6; color: #d3c2b2; max-width: 470px; margin: 6px auto 20px; text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 0 30px rgba(0,0,0,0.8); }
+  .kicker { text-shadow: 0 2px 10px #000; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 auto 22px; max-width: 400px; font-size: 13px; color: #c8b7a8; text-align: left; text-shadow: 0 2px 10px #000; }
+  .keys kbd { font-family: inherit; border: 1px solid #4a3a34; border-bottom-width: 2px; border-radius: 3px; padding: 2px 7px; font-size: 12px; color: #eddcc8; background: rgba(255,255,255,0.04); }
+  .cta { display: inline-block; margin-top: 4px; padding: 12px 26px; border: 1px solid rgba(255,138,61,0.6); border-radius: 2px; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: #ffcda2; background: rgba(255,110,50,0.10); }
+  .screen:hover .cta { background: rgba(255,110,50,0.2); }
+  #over h1 { color: #e8c4b6; text-shadow: 0 0 40px rgba(180,40,30,0.5); }
+  #over h1 em { color: #ff5d3a; }
+  .final { display: flex; gap: 34px; justify-content: center; margin: 6px 0 20px; }
+  .final div { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: #a08d7f; }
+  .final b { display: block; margin-top: 4px; font-size: 30px; letter-spacing: 0.02em; color: #f3e2d0; font-variant-numeric: tabular-nums; }
+  .hint { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #7f6f63; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" aria-label="Ember Hollow: a voxel hollow lit only by your lantern"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <div id="hud">
+    <div id="stats" class="panel">
+      <div class="row" id="lightRow"><span>Lantern</span><b id="lightValue">70</b></div>
+      <div id="lightTrack"><div id="lightFill"></div></div>
+      <div class="row"><span>Embers</span><b id="scoreValue">0</b></div>
+      <div class="row"><span>Lit area</span><b id="litValue">0</b></div>
+    </div>
+    <div id="hotbar"></div>
+    <div id="toast"></div>
+    <div id="crosshair"></div>
+  </div>
+
+  <div id="title" class="screen">
+    <div class="card">
+      <div class="kicker">a voxel hollow</div>
+      <h1>Ember <em>Hollow</em></h1>
+      <p class="tag">No sun ever came here. Your lantern is the only fire, and it is burning down.
+        Break the ember seams out of the stone to keep it alive. Plant glowblooms where you want the dark held back.
+        The shadow mites cannot abide light — and they drink the last of yours.</p>
+      <div class="keys">
+        <kbd>W A S D</kbd><span>walk the hollow</span>
+        <kbd>Mouse</kbd><span>look around</span>
+        <kbd>Space</kbd><span>jump</span>
+        <kbd>Left click</kbd><span>mine a block</span>
+        <kbd>Right click</kbd><span>place the selected block</span>
+        <kbd>1 – 5 / wheel</kbd><span>pick a block</span>
+      </div>
+      <div class="cta" id="startCta">Click to kindle</div>
+      <div class="hint">press Esc to release the mouse</div>
+    </div>
+  </div>
+
+  <div id="over" class="screen hide">
+    <div class="card">
+      <div class="kicker">the lantern guttered out</div>
+      <h1>The Hollow <em>Keeps You</em></h1>
+      <div class="final">
+        <div>Embers<b id="finalScore">0</b></div>
+        <div>Ember seams<b id="finalSeams">0</b></div>
+        <div>Lit area<b id="finalLit">0</b></div>
+      </div>
+      <div class="cta" id="restartCta">Click to light another</div>
+      <div class="hint">or press R</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "ember-hollow",
+  "private": true,
+  "type": "module",
+  "description": "Ember Hollow: a voxel hollow lit only by your lantern.",
+  "license": "MIT"
+}

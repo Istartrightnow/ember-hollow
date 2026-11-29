@@ -1,0 +1,41 @@
+// Boot: read the seed (and any staged screenshot scene) off the URL, build the hollow, wire
+// the title and game-over screens to the same click, and run one requestAnimationFrame loop.
+import { Game } from './game.js';
+import { applyShot } from './shots.js';
+
+const canvas = document.getElementById('view');
+const params = new URLSearchParams(window.location.search);
+const parsed = Number.parseInt(params.get('seed') ?? '', 10);
+const seed = Number.isFinite(parsed) ? parsed : 424242;
+const shot = params.get('shot');
+
+const game = new Game(canvas);
+game.load(seed);
+if (shot) applyShot(game, shot);
+
+// The two screens cover the canvas, so one listener each is enough; the buttons inside them
+// bubble up to here. Wiring the buttons separately would run the same start twice.
+document.getElementById('title').addEventListener('click', () => game.begin());
+document.getElementById('over').addEventListener('click', () => game.restart());
+
+// A click after Esc takes the mouse back without restarting the run.
+canvas.addEventListener('mousedown', () => {
+  if (game.state === 'playing' && !game.input.locked) game.input.requestLock();
+});
+
+window.__ember = game;
+window.__shotReady = false;
+
+let last = performance.now();
+let frames = 0;
+
+function frame(now) {
+  const dt = Math.min(0.06, Math.max(0, (now - last) / 1000));
+  last = now;
+  game.update(dt);
+  frames++;
+  if (shot && frames === 45) window.__shotReady = true;
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
