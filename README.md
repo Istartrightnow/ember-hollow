@@ -47,23 +47,15 @@ Then open <http://localhost:8080>. `npm start` does the same thing.
    to work in.
 3. **Mind the mites.** Shadow mites cannot abide light — and they go for yours. Light your
    path, or lose it.
-4. **Relight the three Hearthstones.** Each one is a dark standing stone out in the hollow,
-   self-lit with a slow amber pulse, a vertical beam of light and a few rising embers. With
-   the lantern at 10 light or more, right-click it to spend 8 light and wake it. Relight all
+4. **Relight the three Hearthstones.** Each one is a dim standing stone out in the hollow. With
+   the lantern at 25 light or more, right-click it to spend 20 light and wake it. Relight all
    three and the hollow remembers fire: the run is won. The first minute is guided, and the
-   compass at the top points at the nearest stone that is still dark, showing its distance in
-   blocks; it hides once all three are lit.
+   compass at the top points at the nearest stone that is still dark.
 5. **Dig and build.** Carve out the hollow, place what you mine, and get back before the
    lantern gutters out.
 
-A Hearthstone needs 10 light to kindle and costs 8, so a single ember seam is usually enough.
-Relighting can never drop the lantern to 0. The run ends if the lantern reaches zero, and it is
-won when the third Hearthstone lights.
-
-The hotbar shows each block's name under its slot (Stone, Dirt, Deadwood, Glowbloom, Ember);
-changing slots names the selected block and its use in a toast. The title screen's "How to win"
-guide lays out the three steps: mine glowing ember seams, follow the compass to a glowing
-Hearthstone, then right-click to relight it.
+A Hearthstone needs 25 light to kindle and costs 20, so arrive with more than the cost. The run
+ends if the lantern reaches zero, and it is won when the third Hearthstone lights.
 
 Press `Esc` to pause. The lantern stops draining while paused, and a small pause card tells you
 to click to take the mouse back. Losing the pointer while playing pauses the same way instead of

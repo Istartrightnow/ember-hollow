@@ -73,14 +73,13 @@ export const LIGHT = {
   biteLoss: 11,
   miteBurnScore: 75,
   sprintDrain: 1.3, // a run costs a little more fuel than a walk
-  warnBelow: 25,
 };
 
 // The win condition. A hearthstone needs a healthy lantern to kindle, and pays for it.
 export const HEARTH = {
   count: 3,
-  min: 10,
-  cost: 8,
+  cost: 20,
+  min: 25,
   score: 250,
 };
 

@@ -135,7 +135,6 @@ function placed(game, player) {
   game.hud.setStats(game.lightLevel, game.stats.score, game.stats.lit);
   game.hud.setGuide(game.guideStep);
   game.hud.setHearthstones(game.stats.hearths ?? 0, game.hearths.length);
-  game.view.syncHearthFx(game.hearths);
   game.updateCompass();
 }
 
@@ -227,16 +226,11 @@ export function applyShot(game, name) {
     tree(game, treeSpot.x, floorY, treeSpot.z, 5);
     mites(game, player, [[12, -1, 1.2], [14, 4, 1.4], [11, 7, 1.0], [15, -5, 1.6]], floorY);
 
-    // a glowing Hearthstone stands in the chamber, its beam lighting the play shot
-    const hearthSpot = spot(player, 8, -3);
-    edit(game, [[hearthSpot.x, floorY + 1, hearthSpot.z, B.hearth]]);
-
     game.stats.score = 3180;
     game.stats.seams = 16;
     game.stats.time = 214;
     game.guideStep = 2;
     placed(game, player);
-    game.view.syncHearthFx([...(game.hearths ?? []), { x: hearthSpot.x, y: floorY + 1, z: hearthSpot.z, lit: false }]);
     return;
   }
 
@@ -303,7 +297,6 @@ export function applyShot(game, name) {
     game.stats.peakLit = 486;
     game.stats.time = 424;
     for (const hearth of game.hearths ?? []) hearth.lit = true;
-    game.view.syncHearthFx(game.hearths);
 
     // three hearthstones burning across the chamber: the hollow has remembered fire
     const set = [];

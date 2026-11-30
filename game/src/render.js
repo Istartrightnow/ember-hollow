@@ -44,7 +44,6 @@ export class WorldView {
     this.worldGroup = new THREE.Group();
     this.scene.add(this.worldGroup);
     this.chunks = new Map();
-    this.hearthFx = new Map();
 
     this.ambient = new THREE.AmbientLight(COLORS.ambient, COLORS.ambientIntensity);
     this.scene.add(this.ambient);
@@ -134,74 +133,6 @@ export class WorldView {
     }
     this.highlight.visible = true;
     this.highlight.position.set(block.x + 0.5, block.y + 0.5, block.z + 0.5);
-  }
-
-  /** Create pulsing visuals for every unlit Hearthstone; remove them for lit ones. */
-  syncHearthFx(hearths) {
-    for (const fx of this.hearthFx.values()) this.scene.remove(fx.group);
-    this.hearthFx.clear();
-    for (const hearth of hearths ?? []) {
-      if (hearth.lit) continue;
-      const key = `${hearth.x},${hearth.y},${hearth.z}`;
-      const group = new THREE.Group();
-
-      const shellGeo = new THREE.BoxGeometry(1.06, 1.06, 1.06);
-      const shellMat = new THREE.MeshBasicMaterial({
-        color: 0xff9a3c, transparent: true, opacity: 0.22,
-        blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
-      });
-      const shell = new THREE.Mesh(shellGeo, shellMat);
-      shell.position.set(hearth.x + 0.5, hearth.y + 0.5, hearth.z + 0.5);
-      group.add(shell);
-
-      const beamGeo = new THREE.CylinderGeometry(0.07, 0.07, 12, 8);
-      const beamMat = new THREE.MeshBasicMaterial({
-        color: 0xffb060, transparent: true, opacity: 0.2,
-        blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
-      });
-      const beam = new THREE.Mesh(beamGeo, beamMat);
-      beam.position.set(hearth.x + 0.5, hearth.y + 0.5 + 6, hearth.z + 0.5);
-      group.add(beam);
-
-      const light = new THREE.PointLight(0xff9a3c, 2, 9, 2);
-      light.position.set(hearth.x + 0.5, hearth.y + 0.5, hearth.z + 0.5);
-      group.add(light);
-
-      this.scene.add(group);
-      this.hearthFx.set(key, { group, shell, shellMat, beam, beamMat, light, sparkTimer: 0 });
-    }
-  }
-
-  removeHearthFx(x, y, z) {
-    const key = `${x},${y},${z}`;
-    const fx = this.hearthFx.get(key);
-    if (!fx) return;
-    this.scene.remove(fx.group);
-    fx.shell.geometry.dispose();
-    fx.shellMat.dispose();
-    fx.beam.geometry.dispose();
-    fx.beamMat.dispose();
-    this.hearthFx.delete(key);
-  }
-
-  updateHearthFx(dt, time) {
-    for (const fx of this.hearthFx.values()) {
-      const pulse = 0.5 + 0.5 * Math.sin(time * Math.PI); // ~2s breath
-      fx.shellMat.opacity = 0.12 + pulse * 0.3;
-      fx.beamMat.opacity = 0.1 + pulse * 0.18;
-      fx.light.intensity = 1.4 + pulse * 1.6;
-      fx.sparkTimer -= dt;
-      if (fx.sparkTimer <= 0) {
-        fx.sparkTimer = 0.45 + Math.random() * 0.35;
-        this.sparks?.burst(
-          fx.light.position.x,
-          fx.light.position.y,
-          fx.light.position.z,
-          'ember',
-          3,
-        );
-      }
-    }
   }
 
   /** Drive the lantern and hand the glowblooms the pool, nearest first. */
