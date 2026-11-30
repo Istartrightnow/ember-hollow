@@ -129,6 +129,29 @@
   #title {
     background: radial-gradient(ellipse at 50% 42%, rgba(28,10,4,0.06), rgba(4,2,8,0.60) 66%, rgba(3,1,6,0.93) 100%);
   }
+  #title .card { max-width: 660px; padding: 4px 24px 8px; }
+  #title .logo { width: 70px; height: 70px; margin: 0 auto 0; }
+  #title h1 { font-size: 70px; margin: 0 0 4px; }
+  #title .tag { font-size: 14px; line-height: 1.5; max-width: 520px; margin: 4px auto 8px; }
+  #title .win-heading { font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #c07a54; margin: 4px 0 8px; font-weight: 600; text-shadow: 0 1px 3px #000, 0 0 12px rgba(0,0,0,0.95), 0 0 22px rgba(0,0,0,0.8); font-variant: small-caps; }
+  #title .win-cards { display: flex; gap: 14px; justify-content: center; align-items: stretch; margin: 0 0 8px; }
+  #title .win-card { width: 170px; height: 160px; background: rgba(20,10,6,0.72); border: 1px solid rgba(255,160,90,0.55); border-radius: 6px; box-shadow: 0 0 22px rgba(255,160,90,0.22); padding: 8px 8px 6px; box-sizing: border-box; position: relative; display: flex; flex-direction: column; }
+  #title .win-ill { height: 90px; width: 100%; display: block; }
+  #title .win-caption { font-size: 12px; color: #eadbc8; text-align: center; line-height: 1.2; margin-top: 6px; }
+  #title .win-num { font-weight: 700; color: #ff8a3d; }
+  #title .compass-badge { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; }
+  #title .legend { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; gap: 3px 16px; margin: 6px auto 6px; font-size: 13px; color: #c8b7a8; text-align: left; }
+  #title .legend .entry { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #title .legend kbd { font-family: inherit; border: 1px solid #4a3a34; border-bottom-width: 2px; border-radius: 3px; padding: 2px 7px; font-size: 12px; color: #eddcc8; background: rgba(255,255,255,0.04); }
+  #title .cta { margin-top: 2px; padding: 10px 26px; }
+  #title .hint { margin-top: 6px; }
+  @media (max-width: 899px) {
+    #title { overflow-y: auto; align-items: flex-start; padding: 14px 0 18px; }
+    #title .card { max-width: 100%; }
+    #title .win-cards { flex-wrap: wrap; }
+    #title .legend { grid-template-columns: 1fr; justify-items: start; }
+    #title .legend .entry:empty { display: none; }
+  }
   #over {
     background: radial-gradient(ellipse at 50% 46%, rgba(14,4,6,0.42), rgba(4,2,8,0.92) 78%);
   }
@@ -243,23 +266,118 @@
         <path d="M50 24 C61 40 70 48 70 61 a20 20 0 0 1-40 0 c0-13 9-21 20-37Z" fill="#ff7a2e"/>
         <path d="M50 42 c5.5 8.5 9 13 9 18 a9 9 0 0 1-18 0 c0-5 3.5-9.5 9-18Z" fill="#ffe9b8"/>
       </svg>
-      <div class="kicker">a voxel hollow with no sun</div>
+      <div class="kicker">A VOXEL HOLLOW WITH NO SUN</div>
       <h1>Ember <em>Hollow</em></h1>
       <p class="tag">No sun ever came here. Your lantern is the only fire, and it is burning down.
         Break the ember seams out of the stone to keep it alive. Plant glowblooms where you want the dark held back.
         The shadow mites cannot abide light — and they drink the last of yours. Relight the three Hearthstones
         and the hollow remembers fire.</p>
-      <div class="keys">
-        <kbd>W A S D</kbd><span>walk the hollow</span>
-        <kbd>Shift</kbd><span>sprint</span>
-        <kbd>Mouse</kbd><span>look around</span>
-        <kbd>Space</kbd><span>jump</span>
-        <kbd>Left click</kbd><span>mine a block</span>
-        <kbd>Right click</kbd><span>place the selected block</span>
-        <kbd>1 – 5 / wheel</kbd><span>pick a block</span>
+      <div class="win-heading">HOW TO WIN</div>
+      <div class="win-cards">
+        <div class="win-card">
+          <svg class="win-ill" viewBox="0 0 170 90" aria-hidden="true">
+            <defs>
+              <linearGradient id="c1top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#726458"/><stop offset="1" stop-color="#4e433a"/></linearGradient>
+              <linearGradient id="c1left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#453a30"/><stop offset="1" stop-color="#2b221c"/></linearGradient>
+              <linearGradient id="c1right" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b4c40"/><stop offset="1" stop-color="#382d25"/></linearGradient>
+              <linearGradient id="c1crack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset="0.5" stop-color="#ff8a3d"/><stop offset="1" stop-color="#c04010"/></linearGradient>
+              <filter id="c1glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <polygon points="85,18 125,38 85,58 45,38" fill="url(#c1top)" stroke="#4a3a2a" stroke-width="0.6"/>
+            <polygon points="45,38 85,58 85,82 45,62" fill="url(#c1left)" stroke="#2a1a0a" stroke-width="0.6"/>
+            <polygon points="125,38 85,58 85,82 125,62" fill="url(#c1right)" stroke="#2a1a0a" stroke-width="0.6"/>
+            <path d="M55 30 L75 42 L68 52 L95 46 L110 56" fill="none" stroke="url(#c1crack)" stroke-width="2" stroke-linecap="round" filter="url(#c1glow)"/>
+            <path d="M55 30 L75 42 L68 52 L95 46 L110 56" fill="none" stroke="#ffd08a" stroke-width="0.8" opacity="0.8"/>
+          </svg>
+          <div class="compass-badge">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" fill="rgba(20,10,6,0.6)" stroke="#ffa05a" stroke-width="1.1"/>
+              <polygon points="12,4.5 14.2,12 12,10.4 9.8,12" fill="#ffb673"/>
+              <polygon points="12,19.5 14.2,12 12,13.6 9.8,12" fill="#c04010"/>
+              <circle cx="12" cy="12" r="1" fill="#ffe9b8"/>
+            </svg>
+          </div>
+          <div class="win-caption"><span class="win-num">1</span> Mine ember seams to feed your lantern</div>
+        </div>
+        <div class="win-card">
+          <svg class="win-ill" viewBox="0 0 170 90" aria-hidden="true">
+            <defs>
+              <linearGradient id="c2top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3428"/><stop offset="1" stop-color="#24140c"/></linearGradient>
+              <linearGradient id="c2left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#332016"/><stop offset="1" stop-color="#150b06"/></linearGradient>
+              <linearGradient id="c2right" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3c261a"/><stop offset="1" stop-color="#1a0e08"/></linearGradient>
+              <linearGradient id="c2beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd9a0" stop-opacity="0.95"/><stop offset="0.45" stop-color="#ff9a3c" stop-opacity="0.45"/><stop offset="1" stop-color="#ff6a20" stop-opacity="0"/></linearGradient>
+              <radialGradient id="c2halo"><stop offset="0" stop-color="#ffb267" stop-opacity="0.55"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient>
+              <filter id="c2glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="c2soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3.5"/></filter>
+            </defs>
+            <ellipse cx="85" cy="56" rx="42" ry="34" fill="url(#c2halo)" opacity="0.55"/>
+            <polygon points="77,26 93,26 104,-6 66,-6" fill="url(#c2beam)" filter="url(#c2soft)"/>
+            <polygon points="81,26 89,26 95,-6 75,-6" fill="url(#c2beam)" filter="url(#c2glow)"/>
+            <polygon points="85,20 121,39 85,58 49,39" fill="url(#c2top)" stroke="#0a0402" stroke-width="0.6"/>
+            <polygon points="49,39 85,58 85,82 49,63" fill="url(#c2left)" stroke="#0a0402" stroke-width="0.6"/>
+            <polygon points="121,39 85,58 85,82 121,63" fill="url(#c2right)" stroke="#0a0402" stroke-width="0.6"/>
+            <circle cx="72" cy="34" r="2" fill="#ffd7a0" filter="url(#c2glow)"/>
+            <circle cx="97" cy="38" r="2" fill="#ffd7a0" filter="url(#c2glow)"/>
+            <circle cx="63" cy="51" r="1.7" fill="#ffb060" filter="url(#c2glow)"/>
+            <circle cx="106" cy="53" r="1.7" fill="#ffb060" filter="url(#c2glow)"/>
+            <circle cx="85" cy="70" r="1.7" fill="#ffa050" filter="url(#c2glow)"/>
+            <g transform="translate(142,76) rotate(-14)">
+              <circle cx="0" cy="0" r="1.6" fill="#c07a54"/>
+              <polygon points="0,-11 4.5,4 0,0.5 -4.5,4" fill="#ff8a3d" stroke="#ffd9a0" stroke-width="0.7" stroke-linejoin="round"/>
+            </g>
+          </svg>
+          <div class="win-caption"><span class="win-num">2</span> Follow the compass to a glowing Hearthstone</div>
+        </div>
+        <div class="win-card">
+          <svg class="win-ill" viewBox="0 0 170 90" aria-hidden="true">
+            <defs>
+              <linearGradient id="c3left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b07a20"/><stop offset="1" stop-color="#7a5010"/></linearGradient>
+              <linearGradient id="c3right" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4a040"/><stop offset="1" stop-color="#9a6a20"/></linearGradient>
+              <filter id="c3glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="c3soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+              <radialGradient id="c3halo"><stop offset="0" stop-color="#ffb267" stop-opacity="0.45"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect x="25" y="34" width="120" height="46" fill="url(#c3halo)" filter="url(#c3soft)"/>
+            <g transform="translate(0,0)">
+              <polygon points="50,48 62,54 50,60 38,54" fill="#ffe0a0" stroke="#b07a20" stroke-width="0.5"/>
+              <polygon points="38,54 50,60 50,72 38,66" fill="url(#c3left)" stroke="#7a5010" stroke-width="0.5"/>
+              <polygon points="62,54 50,60 50,72 62,66" fill="url(#c3right)" stroke="#7a5010" stroke-width="0.5"/>
+              <path d="M50 40 C53 44 56 46 56 50 a6 6 0 0 1-12 0 c0-4 3-6 6-10Z" fill="#ff7a2e" filter="url(#c3glow)"/>
+              <path d="M50 44 C52 47 53.5 48.5 53.5 51 a3.5 3.5 0 0 1-7 0 c0-2.5 1.5-4 3.5-7Z" fill="#ffe9b8"/>
+            </g>
+            <g transform="translate(0,0)">
+              <polygon points="85,48 97,54 85,60 73,54" fill="#ffe0a0" stroke="#b07a20" stroke-width="0.5"/>
+              <polygon points="73,54 85,60 85,72 73,66" fill="url(#c3left)" stroke="#7a5010" stroke-width="0.5"/>
+              <polygon points="97,54 85,60 85,72 97,66" fill="url(#c3right)" stroke="#7a5010" stroke-width="0.5"/>
+              <path d="M85 40 C88 44 91 46 91 50 a6 6 0 0 1-12 0 c0-4 3-6 6-10Z" fill="#ff7a2e" filter="url(#c3glow)"/>
+              <path d="M85 44 C87 47 88.5 48.5 88.5 51 a3.5 3.5 0 0 1-7 0 c0-2.5 1.5-4 3.5-7Z" fill="#ffe9b8"/>
+            </g>
+            <g transform="translate(0,0)">
+              <polygon points="120,48 132,54 120,60 108,54" fill="#ffe0a0" stroke="#b07a20" stroke-width="0.5"/>
+              <polygon points="108,54 120,60 120,72 108,66" fill="url(#c3left)" stroke="#7a5010" stroke-width="0.5"/>
+              <polygon points="132,54 120,60 120,72 132,66" fill="url(#c3right)" stroke="#7a5010" stroke-width="0.5"/>
+              <path d="M120 40 C123 44 126 46 126 50 a6 6 0 0 1-12 0 c0-4 3-6 6-10Z" fill="#ff7a2e" filter="url(#c3glow)"/>
+              <path d="M120 44 C122 47 123.5 48.5 123.5 51 a3.5 3.5 0 0 1-7 0 c0-2.5 1.5-4 3.5-7Z" fill="#ffe9b8"/>
+            </g>
+            <rect x="65" y="4" width="40" height="16" rx="8" fill="rgba(20,10,6,0.85)" stroke="#c07a54" stroke-width="1"/>
+            <text x="85" y="15" text-anchor="middle" font-size="10" fill="#eadbc8" font-weight="700">3/3</text>
+          </svg>
+          <div class="win-caption"><span class="win-num">3</span> Right click a Hearthstone to relight it.<br>Light all 3 to win the game</div>
+        </div>
       </div>
-      <div class="cta" id="startCta">Click to kindle</div>
-      <div class="hint">press Esc to pause · click to take the mouse back</div>
+      <div class="legend">
+        <div class="entry"><kbd>W A S D</kbd> - walk the hollow</div>
+        <div class="entry"><kbd>Shift</kbd> - sprint</div>
+        <div class="entry"><kbd>Mouse</kbd> - look around</div>
+        <div class="entry"><kbd>Left click</kbd> - mine a block</div>
+        <div class="entry"><kbd>Right click</kbd> - place the selected block</div>
+        <div class="entry"></div>
+        <div class="entry"><kbd>Space</kbd> - jump</div>
+        <div class="entry"><kbd>1 – 5 / wheel</kbd> - pick a block</div>
+        <div class="entry"></div>
+      </div>
+      <div class="cta" id="startCta">CLICK TO KINDLE</div>
+      <div class="hint">PRESS ESC TO PAUSE · CLICK TO TAKE THE MOUSE BACK</div>
     </div>
   </div>
 

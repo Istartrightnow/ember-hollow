@@ -17,6 +17,10 @@ build spends: the thing that keeps you alive, and the thing the mites come for.
 Then relight the three **Hearthstones** the hollow left standing. When all three burn at once,
 the run is won.
 
+The title screen spells that out above the controls with three illustrated cards: mine an ember
+seam to feed the lantern, follow the compass to a Hearthstone, then right-click it to relight it —
+the third card carries a 3/3 badge for the light-all-three win.
+
 The game is plain static files. A desktop browser loads `game/` with three.js vendored
 locally, so it runs fully offline — no build step, no network request.
 
